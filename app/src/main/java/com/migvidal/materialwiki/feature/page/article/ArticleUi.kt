@@ -1,20 +1,29 @@
 package com.migvidal.materialwiki.feature.page.article
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalGridApi
+import androidx.compose.foundation.layout.Grid
+import androidx.compose.foundation.layout.GridTrackSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
-import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
-import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -25,6 +34,7 @@ import com.migvidal.materialwiki.core.network.api.common_model.ImageDescriptor
 import com.migvidal.materialwiki.core.ui.components.CustomAsyncImage
 import com.migvidal.materialwiki.core.ui.components.CustomText
 import com.migvidal.materialwiki.core.ui.components.MostReadInfo
+import com.migvidal.materialwiki.core.ui.components.parallax
 import com.migvidal.materialwiki.core.ui.model.IddPageDto
 import com.migvidal.materialwiki.core.ui.model.PageNavDto
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
@@ -91,6 +101,7 @@ private fun ArticleBody(
     }
 }
 
+@OptIn(ExperimentalGridApi::class)
 @Composable
 private fun ImagesSection(
     isLoading: Boolean,
@@ -99,47 +110,63 @@ private fun ImagesSection(
     onImageClick: (ImageDescriptor) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier) {
-        val gridState = rememberLazyStaggeredGridState()
-
-        val mainImgAspectRatio by animateFloatAsState(
-            targetValue = when {
-                gridState.canScrollBackward -> 8f
-                !gridState.canScrollBackward && gridState.isScrollInProgress -> 16 / 10f
-                else -> 16 / 9f
+    val scrollState = rememberScrollState()
+    Column(
+        modifier = modifier.verticalScroll(state = scrollState)
+    ) {
+        val heroScale by remember {
+            derivedStateOf {
+                val scale = 200f / scrollState.value
+                scale.coerceIn(0.1f..1f)
             }
-        )
-
-        val mainImageRadius by animateDpAsState(
-            targetValue = when {
-                gridState.canScrollBackward -> 800.dp
-                else -> 0.dp
-            }
-        )
-
-        CustomAsyncImage(
+        }
+        Box(
             modifier = Modifier
-                .clip(RoundedCornerShape(mainImageRadius))
-                .clickable {
-                    onImageClick(mainImage ?: return@clickable)
-                },
-            urlOrNull = mainImage?.url,
-            isDataLoading = false,
-            aspectRatio = mainImgAspectRatio,
-        )
+                .parallax(scrollState = scrollState, rate = 2)
+                .fillMaxWidth()
+                .padding(vertical = 16.dp)
+                .scale(scale = heroScale)
+                .clip(MaterialTheme.shapes.extraLarge)
+            ,
+            contentAlignment = Alignment.Center,
+        ) {
+            CustomAsyncImage(
+                modifier = Modifier.blur(radius = 20.dp),
+                urlOrNull = mainImage?.url,
+                isDataLoading = false,
+            )
+            CustomAsyncImage(
+                modifier = Modifier
+                    .clickable {
+                        mainImage?.let { onImageClick(it) }
+                    },
+                urlOrNull = mainImage?.url,
+                isDataLoading = false,
+                contentScale = ContentScale.Fit,
+            )
+        }
 
         val images = article?.images
-        LazyVerticalStaggeredGrid(
-            modifier = Modifier.fillMaxWidth(),
-            columns = StaggeredGridCells.Fixed(2),
-            state = gridState,
+        Grid(
+            config = {
+                repeat(2) {
+                    column(.5f)
+                }
+                val rowCount = if (images == null) 2 else images.size / 2
+                repeat(rowCount) {
+                    row(GridTrackSize.Auto)
+                }
+            },
+            modifier = Modifier
+                .fillMaxWidth(),
         ) {
-            val default = 5
-            items(count = images?.size ?: default) { index ->
-                val img = images?.get(index) ?: return@items
-                CustomAsyncImage(modifier = Modifier.clickable {
-                    onImageClick(img)
-                }, urlOrNull = img.url, isDataLoading = isLoading)
+            images?.forEach { img ->
+                CustomAsyncImage(
+                    modifier = Modifier.clickable {
+                        onImageClick(img)
+                    },
+                    urlOrNull = img.url, isDataLoading = isLoading, aspectRatio = 1f,
+                )
             }
         }
     }

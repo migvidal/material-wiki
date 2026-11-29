@@ -36,6 +36,7 @@ fun CustomAsyncImage(
     isDataLoading: Boolean,
     modifier: Modifier = Modifier,
     aspectRatio: Float? = null,
+    contentScale: ContentScale = ContentScale.Crop,
 ) {
     var imageStatus by remember { mutableStateOf<RequestStatus>(RequestStatus.Loading) }
     val boxModifier = if (urlOrNull == null && isDataLoading) {
@@ -67,7 +68,6 @@ fun CustomAsyncImage(
 
     Box(
         modifier = modifier
-            .fillMaxWidth()
             .then(boxModifier)
             .animateContentSize()
     ) {
@@ -80,7 +80,7 @@ fun CustomAsyncImage(
                 modifier = Modifier
                     .fillMaxWidth(),
                 model = request,
-                contentScale = ContentScale.Crop,
+                contentScale = contentScale,
                 contentDescription = null,
                 onLoading = { imageStatus = RequestStatus.Loading },
                 onSuccess = { imageStatus = RequestStatus.Success },
