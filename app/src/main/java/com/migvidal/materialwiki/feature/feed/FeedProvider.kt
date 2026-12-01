@@ -1,9 +1,10 @@
 package com.migvidal.materialwiki.feature.feed
 
 import android.util.Log
-import com.migvidal.materialwiki.core.network.api.api_service.ApiService
+import com.migvidal.materialwiki.core.network.api.api_service.wikipedia.WikipediaApi
 import com.migvidal.materialwiki.core.ui.model.DataResponse
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
+import com.migvidal.materialwiki.core.ui.model.Selectable
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,9 +15,12 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class FeedProvider @Inject constructor(val api: ApiService) {
+class FeedProvider @Inject constructor(val api: WikipediaApi) {
     private val _response = MutableStateFlow(FeedResponse())
     val response = _response.asStateFlow()
+
+    private val _selectedItem = MutableStateFlow<Selectable?>(null)
+    val selectedItem = _selectedItem.asStateFlow()
 
     suspend fun fetchFeed() {
         _response.update {
@@ -42,6 +46,8 @@ class FeedProvider @Inject constructor(val api: ApiService) {
                 }
             }
     }
+
+    fun selectItem(item: Selectable) = _selectedItem.update { item }
 }
 
 data class FeedResponse(

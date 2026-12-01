@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import com.migvidal.materialwiki.R
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
+import kotlinx.serialization.Serializable
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -114,5 +115,6 @@ fun MostReadInfo(mostRead: MostRead, isLoading: Boolean, modifier: Modifier = Mo
     }
 }
 
+@Serializable
 @Parcelize
 data class MostRead(val rank: Int, val views: Int): Parcelable

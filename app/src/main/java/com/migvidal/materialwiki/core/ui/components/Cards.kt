@@ -16,12 +16,10 @@ import androidx.compose.ui.unit.dp
 fun CustomCard(
     modifier: Modifier = Modifier,
     shape: Shape = CardDefaults.shape,
-    onClick: () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Card(
         modifier = modifier,
-        onClick = onClick,
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),
@@ -35,13 +33,20 @@ fun CustomElevatedCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     shape: Shape = CardDefaults.elevatedShape,
+    isSelected: Boolean,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    val containerColor = if (isSelected) {
+        MaterialTheme.colorScheme.primary
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHighest
+
+    }
     ElevatedCard(
         modifier = modifier,
         onClick = onClick,
         colors = CardDefaults.elevatedCardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest
+            containerColor = containerColor,
         ),
         shape = shape,
         content = content,
@@ -51,13 +56,15 @@ fun CustomElevatedCard(
 @Composable
 fun CardWithImage(
     onClick: () -> Unit,
+    isSelected: Boolean,
     image: @Composable ColumnScope.() -> Unit,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     CustomElevatedCard(
         modifier = modifier,
-        onClick = onClick
+        onClick = onClick,
+        isSelected = isSelected,
     ) {
         image()
         Column(modifier = Modifier.padding(8.dp)) {

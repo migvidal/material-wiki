@@ -3,9 +3,8 @@ package com.migvidal.materialwiki.feature.feed
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.migvidal.materialwiki.core.network.NetworkManager
+import com.migvidal.materialwiki.core.ui.model.Selectable
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -17,14 +16,17 @@ class FeedViewModel @Inject constructor(
 ) : ViewModel() {
     val feedState = combine(
         flow = feedProvider.response,
-        flow2 = networkManager.isConnected
-    ) { response, connected ->
-        FeedState(response = response, connected = connected)
+        flow2 = networkManager.isConnected,
+        flow3 = feedProvider.selectedItem,
+    ) { response, connected, item ->
+        FeedState(response = response, connected = connected, selectedItem = item)
     }
 
     fun fetchFeed() {
         viewModelScope.launch { feedProvider.fetchFeed() }
     }
+
+    fun selectItem(item: Selectable) = feedProvider.selectItem(item)
 
     init {
         fetchFeed()
@@ -34,4 +36,5 @@ class FeedViewModel @Inject constructor(
 data class FeedState(
     val response: FeedResponse,
     val connected: Boolean,
+    val selectedItem: Selectable? = null,
 )

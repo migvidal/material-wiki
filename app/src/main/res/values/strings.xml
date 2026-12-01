@@ -8,4 +8,6 @@
     <string name="image">Image</string>
     <string name="article">Article</string>
     <string name="nothing_selected">Nothing selected</string>
+    <string name="today">Today</string>
+    <string name="on_this_day">On this day</string>
 </resources>

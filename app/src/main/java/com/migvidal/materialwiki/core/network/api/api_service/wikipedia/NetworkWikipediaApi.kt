@@ -1,6 +1,7 @@
-package com.migvidal.materialwiki.core.network.api.api_service
+package com.migvidal.materialwiki.core.network.api.api_service.wikipedia
 
 import androidx.compose.ui.text.intl.Locale
+import com.migvidal.materialwiki.core.network.api.di.WIKIPEDIA_CLIENT
 import com.migvidal.materialwiki.feature.feed.FeedModel
 import com.migvidal.materialwiki.feature.page.common.PageModel
 import com.migvidal.materialwiki.feature.search.SearchModel
@@ -11,9 +12,10 @@ import io.ktor.http.appendPathSegments
 import io.ktor.util.StringValuesBuilder
 import java.time.LocalDate
 import javax.inject.Inject
+import javax.inject.Named
 
-class NetworkApi @Inject constructor(private val httpClient: HttpClient) :
-    ApiService {
+class NetworkWikipediaApi @Inject constructor(@Named(WIKIPEDIA_CLIENT) private val httpClient: HttpClient) :
+    WikipediaApi {
 
     override suspend fun getPageByTitle(title: String): PageModel {
         return httpClient.get("") {

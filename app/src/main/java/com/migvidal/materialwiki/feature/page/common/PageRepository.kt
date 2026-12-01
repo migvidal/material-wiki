@@ -1,11 +1,11 @@
 package com.migvidal.materialwiki.feature.page.common
 
-import com.migvidal.materialwiki.core.network.api.api_service.ApiService
+import com.migvidal.materialwiki.core.network.api.api_service.wikipedia.WikipediaApi
 import javax.inject.Inject
 import javax.inject.Singleton
 
 @Singleton
-class PageRepository @Inject constructor(val api: ApiService) {
+class PageRepository @Inject constructor(val api: WikipediaApi) {
     suspend fun getByTitle(title: String): PageModel = api.getPageByTitle(title)
 
     suspend fun getByFilePageUrl(url: String): PageModel {

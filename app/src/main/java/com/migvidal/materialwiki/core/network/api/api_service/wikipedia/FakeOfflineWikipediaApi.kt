@@ -1,4 +1,4 @@
-package com.migvidal.materialwiki.core.network.api.api_service
+package com.migvidal.materialwiki.core.network.api.api_service.wikipedia
 
 import android.content.Context
 import android.content.res.Resources
@@ -18,8 +18,8 @@ import kotlin.time.Duration.Companion.seconds
 private val FAKE_DELAY = 2.seconds
 
 @OptIn(ExperimentalSerializationApi::class)
-class FakeOfflineApi @Inject constructor(@param:ApplicationContext private val context: Context, private val json: Json) :
-    ApiService {
+class FakeOfflineWikipediaApi @Inject constructor(@param:ApplicationContext private val context: Context, private val json: Json) :
+    WikipediaApi {
     private val resources: Resources = context.resources
 
     override suspend fun getPageByTitle(title: String): PageModel {

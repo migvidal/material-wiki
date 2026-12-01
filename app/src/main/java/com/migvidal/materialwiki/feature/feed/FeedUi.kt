@@ -1,5 +1,6 @@
 package com.migvidal.materialwiki.feature.feed
 
+import androidx.annotation.StringRes
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -7,8 +8,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -18,8 +21,6 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.migvidal.materialwiki.R
 import com.migvidal.materialwiki.core.ui.components.CardWithImage
 import com.migvidal.materialwiki.core.ui.components.CustomAsyncImage
@@ -29,19 +30,20 @@ import com.migvidal.materialwiki.core.ui.components.CustomPreHeading
 import com.migvidal.materialwiki.core.ui.components.CustomText
 import com.migvidal.materialwiki.core.ui.components.MostRead
 import com.migvidal.materialwiki.core.ui.components.MostReadInfo
+import com.migvidal.materialwiki.core.ui.model.ImageDto
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
+import com.migvidal.materialwiki.core.ui.model.TitledPageDto
 
 @Composable
 fun FeedUi(
     modifier: Modifier = Modifier,
-    viewModel: FeedViewModel = hiltViewModel(),
+    state: FeedState,
     eventSink: (FeedEvent) -> Unit,
 ) {
-    val state = viewModel.feedState.collectAsStateWithLifecycle(null).value ?: return
     val status = state.response.status
     PullToRefreshBox(
         isRefreshing = status is RequestStatus.Loading,
-        onRefresh = viewModel::fetchFeed,
+        onRefresh = { eventSink(FeedEvent.Refresh) },
     ) {
         Column(modifier = modifier) {
             val connected = state.connected
@@ -64,71 +66,82 @@ private fun FeedBody(
     val status = response.status
     val isLoading = status is RequestStatus.Loading
     val feed = response.data
+    val selectedItem = state.selectedItem
     LazyColumn(modifier = modifier) {
 
         val cardPadding = Modifier.padding(vertical = 8.dp)
 
-        stickyHeader {
-            Text(
-                text = "Today",
-                style = MaterialTheme.typography.displaySmall,
-            )
-        }
+        customStickyHeader(R.string.today)
+
         item {
             val img = feed?.image
+            val isSelected =
+                selectedItem is ImageDto && selectedItem.imageDescriptor.url == img?.image?.url
             ImageOfTheDay(
                 modifier = Modifier.then(cardPadding),
                 imageModel = img,
                 isLoading = isLoading,
+                isSelected = isSelected,
                 onClick = {
                     val imgDescriptor = img?.image?.toDescriptor() ?: return@ImageOfTheDay
-                    val event = FeedEvent.ImageClicked(imgDescriptor)
+                    val event = FeedEvent.ImageClicked(image = imgDescriptor)
                     eventSink(event)
                 })
         }
         item {
             val featured = feed?.featuredArticle
+            val isSelected =
+                selectedItem is TitledPageDto && selectedItem.titles.canonical == featured?.titles?.canonical
             Featured(
                 modifier = Modifier
                     .then(cardPadding)
                     .padding(horizontal = 16.dp),
                 featuredArticle = featured,
                 isLoading = isLoading,
+                isSelected = isSelected,
                 onClick = {
-                    val imgDescriptor = featured?.originalimage?.toDescriptor() ?: return@Featured
-                    val event = FeedEvent.ItemClicked(titles = featured.titles, mainImage = imgDescriptor)
+                    val img = featured?.originalimage ?: return@Featured
+                    val imgDescriptor = img.toDescriptor()
+                    val event = FeedEvent.ItemClicked(
+                        titles = featured.titles,
+                        mainImage = imgDescriptor,
+                    )
                     eventSink(event)
                 })
         }
         item {
             val mostRead = feed?.mostread
+
             MostReadSection(
                 modifier = Modifier.then(cardPadding),
                 mostRead = mostRead,
                 isLoading = isLoading,
+                isSelected = { selectedItem is TitledPageDto && selectedItem.titles.canonical == it },
                 onItemClicked = { item ->
                     val imgDescriptor = item.originalimage?.toDescriptor() ?: return@MostReadSection
                     val mostReadInfo = MostRead(rank = item.rank, views = item.views)
-                    val event = FeedEvent.ItemClicked(titles = item.titles, mainImage = imgDescriptor, mostRead = mostReadInfo)
+                    val event = FeedEvent.ItemClicked(
+                        titles = item.titles,
+                        mainImage = imgDescriptor,
+                        mostRead = mostReadInfo,
+                    )
                     eventSink(event)
                 })
         }
-        stickyHeader {
-            Text(
-                text = "On this day",
-                style = MaterialTheme.typography.displaySmall,
-            )
-        }
+        customStickyHeader(R.string.on_this_day)
+
         val onThisDay = feed?.onThisDay
-        items(count = onThisDay?.size ?: 3) {
-            val item = onThisDay?.get(it)
+        items(count = onThisDay?.size ?: 3) { index ->
+            val item = onThisDay?.get(index)
             OnThisDayItem(
                 modifier = Modifier.then(cardPadding),
                 onThisDay = item,
                 isLoading = isLoading,
-                onitemClicked = { item ->
+                isSelected = { selectedItem is TitledPageDto && selectedItem.titles.canonical == it },
+                onItemClicked = { item ->
                     val imgDescriptor = item.originalimage?.toDescriptor() ?: return@OnThisDayItem
-                    val event = FeedEvent.ItemClicked(titles = item.titles, mainImage = imgDescriptor)
+                    val event =
+                        FeedEvent.ItemClicked(titles = item.titles, mainImage = imgDescriptor)
                     eventSink(event)
                 },
             )
@@ -145,10 +158,22 @@ private fun FeedBody(
     }
 }
 
+private fun LazyListScope.customStickyHeader(@StringRes text: Int) {
+    return stickyHeader {
+        Surface(modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = stringResource(text),
+                style = MaterialTheme.typography.displaySmall,
+            )
+        }
+    }
+}
+
 @Composable
 private fun ImageOfTheDay(
     imageModel: FeedModel.ImageOfTheDay?,
     isLoading: Boolean,
+    isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -156,6 +181,7 @@ private fun ImageOfTheDay(
         modifier = modifier,
         shape = RectangleShape,
         onClick = onClick,
+        isSelected = isSelected,
     ) {
         val img = imageModel?.image
         val url = img?.run { url ?: source }
@@ -186,12 +212,14 @@ private fun ImageOfTheDay(
 private fun Featured(
     featuredArticle: FeedModel.FeaturedArticle?,
     isLoading: Boolean,
+    isSelected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val title = featuredArticle?.titles?.normalized
     CardWithImage(
         modifier = modifier,
+        isSelected = isSelected,
         image = {
             val img = featuredArticle?.originalimage
             CustomAsyncImage(
@@ -220,6 +248,7 @@ private fun Featured(
 @Composable
 private fun MostReadSection(
     mostRead: FeedModel.MostRead?,
+    isSelected: (title: String?) -> Boolean,
     isLoading: Boolean,
     onItemClicked: (FeedModel.MostRead.MostReadArticle) -> Unit,
     modifier: Modifier = Modifier
@@ -233,14 +262,20 @@ private fun MostReadSection(
         val img = item?.originalimage
         val titles = item?.titles
         val title = titles?.normalized
-        CardWithImage(modifier = Modifier.padding(horizontal = 8.dp), onClick = {
-            item?.let { onItemClicked(it) }
-        }, image = {
-            CustomAsyncImage(
-                urlOrNull = img?.source,
-                isDataLoading = isLoading,
-            )
-        }) {
+
+        CardWithImage(
+            modifier = Modifier.padding(horizontal = 8.dp),
+            isSelected = isSelected(titles?.canonical),
+            onClick = {
+                item?.let { onItemClicked(it) }
+            },
+            image = {
+                CustomAsyncImage(
+                    urlOrNull = img?.source,
+                    isDataLoading = isLoading,
+                )
+            },
+        ) {
             Column(modifier = Modifier.padding(8.dp)) {
                 val mostRead = item?.run { MostRead(rank, views) }
 
@@ -260,7 +295,8 @@ private fun MostReadSection(
 private fun OnThisDayItem(
     onThisDay: FeedModel.OnThisDay?,
     isLoading: Boolean,
-    onitemClicked: (FeedModel.OnThisDay.OnThisDayPage) -> Unit,
+    isSelected: (title: String?) -> Boolean,
+    onItemClicked: (FeedModel.OnThisDay.OnThisDayPage) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     CustomCarouselLayoutCard(modifier = modifier, isLoading = isLoading, header = {
@@ -274,10 +310,11 @@ private fun OnThisDayItem(
     }, leadIn = {
         CustomText(textOrNull = onThisDay?.text, isLoading = isLoading)
     }, carouselItems = onThisDay?.pages ?: emptyList(), carouselItem = { page ->
-        val title = page?.titles?.normalized
+        val titles = page?.titles
         CardWithImage(
             modifier = Modifier.padding(horizontal = 8.dp),
-            onClick = { page?.let { onitemClicked(it) } },
+            onClick = { page?.let { onItemClicked(it) } },
+            isSelected = isSelected(titles?.canonical),
             image = {
                 val img = page?.originalimage
                 CustomAsyncImage(
@@ -286,7 +323,7 @@ private fun OnThisDayItem(
                 )
             }) {
             CustomText(
-                textOrNull = title,
+                textOrNull = titles?.normalized,
                 isLoading = isLoading,
                 style = MaterialTheme.typography.titleLarge,
             )
