@@ -45,7 +45,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                     is FeedEvent.ClickEvent -> {
                         val navDto = when(event) {
                             is FeedEvent.ImageClicked -> {
-                                ImageDto(event.image)
+                                ImageDto(title= event.title,imageDescriptor = event.image)
                             }
                             is FeedEvent.ItemClicked -> {
                                 TitledPageDto(

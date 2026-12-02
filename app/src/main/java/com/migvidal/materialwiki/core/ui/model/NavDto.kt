@@ -40,5 +40,6 @@ data class IddPageDto(
 @Parcelize
 @Serializable
 data class ImageDto(
+    val title: String,
     val imageDescriptor: ImageDescriptor,
 ) : NavDto

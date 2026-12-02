@@ -83,8 +83,9 @@ private fun FeedBody(
                 isLoading = isLoading,
                 isSelected = isSelected,
                 onClick = {
-                    val imgDescriptor = img?.image?.toDescriptor() ?: return@ImageOfTheDay
-                    val event = FeedEvent.ImageClicked(image = imgDescriptor)
+                    img ?: return@ImageOfTheDay
+                    val imgDescriptor = img.image.toDescriptor() ?: return@ImageOfTheDay
+                    val event = FeedEvent.ImageClicked(title = img.title, image = imgDescriptor)
                     eventSink(event)
                 })
         }

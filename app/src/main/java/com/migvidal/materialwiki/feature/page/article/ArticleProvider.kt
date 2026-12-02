@@ -8,13 +8,18 @@ import com.migvidal.materialwiki.feature.page.common.PageRepository
 import io.ktor.utils.io.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.update
 import java.time.Instant
 import javax.inject.Inject
+import javax.inject.Singleton
 
+@Singleton
 class ArticleProvider @Inject constructor(private val pageRepository: PageRepository) {
     private val _response = MutableStateFlow(ArticleResponse())
     val response = _response.asStateFlow()
+    val images = response.mapNotNull { it.data?.images }
 
     suspend fun fetchByTitle(title: String) {
         fetch { pageRepository.getByTitle(title) }

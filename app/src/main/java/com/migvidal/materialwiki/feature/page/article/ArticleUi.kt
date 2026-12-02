@@ -42,22 +42,11 @@ import com.migvidal.materialwiki.core.ui.model.TitledPageDto
 
 @Composable
 fun ArticleUi(
-    pageNavDto: PageNavDto,
+    state: ArticleState ,
     modifier: Modifier = Modifier,
     eventSink: (ArticleEvent) -> Unit,
 ) {
     Surface(modifier = modifier) {
-        val key = when (pageNavDto) {
-            is IddPageDto -> pageNavDto.pageId.toString()
-            is TitledPageDto -> pageNavDto.titles.canonical
-        }
-        val viewModel = hiltViewModel<ArticleViewModel, ArticleViewModel.Factory>(
-            key = key,
-            creationCallback = { factory ->
-                factory.create(pageNavDto)
-            }
-        )
-        val state = viewModel.state.collectAsStateWithLifecycle(initialValue = ArticleState()).value
         val connected = state.connected
         val status = state.response?.status
         when {
@@ -96,7 +85,7 @@ private fun ArticleBody(
             isLoading = status is RequestStatus.Loading,
             article = response?.data,
             mainImage = state.mainImage,
-            onImageClick = { eventSink(ArticleEvent.ImageClicked(it)) },
+            onImageClick = { eventSink(ArticleEvent.ImageClicked(it.url)) },
         )
     }
 }

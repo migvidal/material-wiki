@@ -12,7 +12,7 @@ sealed interface FeedEvent {
         val mostRead: MostRead? = null,
     ) : ClickEvent
 
-    data class ImageClicked(val image: ImageDescriptor) : ClickEvent
+    data class ImageClicked(val title:String, val image: ImageDescriptor) : ClickEvent
 
     data object Refresh : FeedEvent
 }
