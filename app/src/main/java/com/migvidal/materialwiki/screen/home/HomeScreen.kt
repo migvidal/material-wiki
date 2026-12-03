@@ -16,6 +16,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,10 +44,11 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             FeedUi(state = feedState ?: return@AnimatedPane) { event ->
                 when (event) {
                     is FeedEvent.ClickEvent -> {
-                        val navDto = when(event) {
+                        val navDto = when (event) {
                             is FeedEvent.ImageClicked -> {
-                                ImageDto(title= event.title,imageDescriptor = event.image)
+                                ImageDto(title = event.title, imageDescriptor = event.image)
                             }
+
                             is FeedEvent.ItemClicked -> {
                                 TitledPageDto(
                                     mainImage = event.mainImage,
@@ -82,7 +84,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
         Scaffold(topBar = tb@{
             if (key == null) return@tb
             val title = when (key) {
-                is ImageDto -> stringResource(R.string.image)
+                is ImageDto -> ""
                 is IddPageDto -> stringResource(R.string.article)
                 is TitledPageDto -> key.titles.normalized
             }
@@ -99,7 +101,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 },
             )
         }) { innerPadding ->
-            AnimatedPane(modifier = Modifier.padding(innerPadding)) {
+            AnimatedPane {
                 if (key == null) {
                     Text(text = stringResource(R.string.nothing_selected))
                     return@AnimatedPane
@@ -108,6 +110,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 DetailNav(
                     navController = detailNavController,
                     selectedItem = feedState?.selectedItem ?: return@AnimatedPane,
+                    scaffoldPadding = innerPadding,
                 )
             }
         }

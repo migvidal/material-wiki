@@ -1,5 +1,12 @@
 package com.migvidal.materialwiki.core.ui.components
 
+import android.graphics.Typeface
+import android.text.Html
+import android.text.Spannable
+import android.text.TextPaint
+import android.text.style.StyleSpan
+import android.text.style.URLSpan
+import android.widget.TextView
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
@@ -8,11 +15,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 
 @Composable
 private fun Modifier.loading() = this
@@ -70,7 +79,32 @@ fun CustomPreHeading(
     CustomText(
         textOrNull = textOrNull?.uppercase(),
         isLoading = isLoading,
-        modifier = modifier.padding(top = 8.dp, bottom = 4.dp).alpha(.6f),
+        modifier = modifier
+            .padding(top = 8.dp, bottom = 4.dp)
+            .alpha(.6f),
         style = MaterialTheme.typography.titleSmall,
+    )
+}
+
+@Composable
+fun HtmlView(htmlOrNull:String?, isLoading: Boolean, modifier: Modifier = Modifier, selectable: Boolean = false) {
+    val textColor = MaterialTheme.colorScheme.onBackground.toArgb()
+    val shimmer = if (isLoading) Modifier.shimmer() else Modifier
+    AndroidView(
+        modifier = modifier.then(shimmer),
+        factory = { context ->
+            TextView(context).also {
+                it.setTextColor(textColor)
+                it.setTextIsSelectable(selectable)
+            }
+        },
+        update = { textView ->
+            val html = htmlOrNull ?: ""
+            val spannable = Html.fromHtml(
+                html,
+                Html.FROM_HTML_OPTION_USE_CSS_COLORS,
+            ) as Spannable
+            textView.text = spannable
+        },
     )
 }
