@@ -1,16 +1,22 @@
 package com.migvidal.materialwiki.screen.home
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.dialog
 import androidx.navigation.toRoute
+import com.migvidal.materialwiki.core.ui.components.CustomAsyncImage
 import com.migvidal.materialwiki.core.ui.model.IddPageDto
 import com.migvidal.materialwiki.core.ui.model.ImageDto
 import com.migvidal.materialwiki.core.ui.model.PageNavDto
@@ -20,14 +26,21 @@ import com.migvidal.materialwiki.feature.page.article.ArticleEvent
 import com.migvidal.materialwiki.feature.page.article.ArticleState
 import com.migvidal.materialwiki.feature.page.article.ArticleUi
 import com.migvidal.materialwiki.feature.page.article.ArticleViewModel
+import com.migvidal.materialwiki.feature.page.image_details.ImageDetailsEvent
 import com.migvidal.materialwiki.feature.page.image_details.ImageDetailsUi
+import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import me.saket.telephoto.zoomable.rememberZoomableState
+import me.saket.telephoto.zoomable.zoomable
 
 @Serializable
 data object PageDestination
 
 @Serializable
 data class ImageDestination(val url: String)
+
+@Serializable
+data class FullScreenImageDestination(val url: String, val width: Int, val height: Int)
 
 
 @Composable
@@ -44,17 +57,16 @@ fun DetailNav(
         is ImageDto -> selectedItem.imageDescriptor.url
     }
     val destination = when (selectedItem) {
-        is ImageDto -> ImageDestination(url = key)
+        is ImageDto -> ImageDestination(url = selectedItem.imageDescriptor.url)
         is TitledPageDto -> PageDestination
         is IddPageDto -> PageDestination
     }
+
     val articleState = run {
         if (selectedItem !is PageNavDto) return@run null
         val articleViewModel = hiltViewModel<ArticleViewModel, ArticleViewModel.Factory>(
             key = key,
-            creationCallback = { factory ->
-                factory.create(selectedItem)
-            }
+            creationCallback = { it.create(selectedItem) },
         )
         articleViewModel.state.collectAsStateWithLifecycle(initialValue = ArticleState()).value
     }
@@ -87,6 +99,44 @@ fun DetailNav(
                 url = args.url,
                 mainImg = mainImg,
                 scaffoldPadding = scaffoldPadding,
+            ) { event ->
+                when (event) {
+                    is ImageDetailsEvent.ImageClicked -> {
+                        val route = with(event.imageDescriptor) {
+                            FullScreenImageDestination(url = url, width = width, height = height)
+                        }
+                        navController.navigate(route)
+                    }
+                }
+            }
+        }
+        dialog<FullScreenImageDestination>(
+            dialogProperties = DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+            )
+        ) {
+            val args = it.toRoute<FullScreenImageDestination>()
+            val scope = rememberCoroutineScope()
+            val state = rememberZoomableState()
+            CustomAsyncImage(
+                modifier = Modifier
+                    .zoomable(state = state, clipToBounds = false)
+                    .pointerInput(Unit) {
+                        detectTapGestures(onDoubleTap = { offset ->
+                            val level = state.zoomFraction
+                            scope.launch {
+                                if (level == null || level == .0f) {
+                                    state.zoomBy(zoomFactor = 10f, centroid = offset)
+                                } else {
+                                    state.resetZoom()
+                                }
+                            }
+                        })
+                    },
+                urlOrNull = args.url,
+                isDataLoading = false,
+                aspectRatio = args.width / args.height.toFloat(),
             )
         }
     }
