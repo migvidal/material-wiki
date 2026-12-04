@@ -28,20 +28,22 @@ import com.migvidal.materialwiki.core.USER_AGENT_KEY
 import com.migvidal.materialwiki.core.getUserAgent
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
 
-private const val DEFAULT_IMAGE_ASPECT_RATIO = 3 / 2f
+object CustomAsyncImageDefaults {
+    const val DEFAULT_ASPECT_RATIO = 3 / 2f
+}
 
 @Composable
 fun CustomAsyncImage(
     urlOrNull: String?,
     isDataLoading: Boolean,
     modifier: Modifier = Modifier,
-    aspectRatio: Float? = null,
+    aspectRatio: Float = CustomAsyncImageDefaults.DEFAULT_ASPECT_RATIO,
     contentScale: ContentScale = ContentScale.Crop,
 ) {
     var imageStatus by remember { mutableStateOf<RequestStatus>(RequestStatus.Loading) }
     val boxModifier = if (urlOrNull == null && isDataLoading) {
         Modifier
-            .aspectRatio(DEFAULT_IMAGE_ASPECT_RATIO)
+            .aspectRatio(aspectRatio)
             .shimmer()
     } else {
         when (imageStatus) {
@@ -50,12 +52,12 @@ fun CustomAsyncImage(
             }
 
             RequestStatus.Success -> {
-                Modifier.aspectRatio(aspectRatio ?: DEFAULT_IMAGE_ASPECT_RATIO)
+                Modifier.aspectRatio(aspectRatio)
             }
 
             RequestStatus.Loading -> {
                 Modifier
-                    .aspectRatio(DEFAULT_IMAGE_ASPECT_RATIO)
+                    .aspectRatio(aspectRatio)
                     .shimmer()
             }
         }
@@ -94,7 +96,7 @@ fun CustomAsyncImage(
             Surface(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .aspectRatio(DEFAULT_IMAGE_ASPECT_RATIO),
+                    .aspectRatio(aspectRatio),
                 color = MaterialTheme.colorScheme.error,
             ) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

@@ -2,6 +2,7 @@ package com.migvidal.materialwiki.feature.feed
 
 import android.os.Parcelable
 import com.migvidal.materialwiki.core.network.api.common_model.ApiImage
+import com.migvidal.materialwiki.core.network.api.common_model.ImageDescriptor
 import com.migvidal.materialwiki.core.network.api.common_model.Page
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.SerialName
@@ -22,6 +23,7 @@ data class FeedModel(
         override val pageid: Int? = null,
         override val titles: Titles,
         override val originalimage: ApiImage? = null,
+        override val thumbnail: ApiImage? = null,
         override val description: String? = null,
         override val extract: String,
         @SerialName(EXTRACT_HTML_SERIAL_NAME) override val extractHtml: String? = null,
@@ -50,6 +52,7 @@ data class FeedModel(
             override val originalimage: ApiImage? = null,
             override val description: String? = null,
             override val extract: String,
+            override val thumbnail: ApiImage? = null,
             @SerialName(EXTRACT_HTML_SERIAL_NAME) override val extractHtml: String? = null,
             val views: Int,
             val rank: Int,
@@ -68,6 +71,7 @@ data class FeedModel(
             override val pageid: Int? = null,
             override val titles: Titles,
             override val originalimage: ApiImage? = null,
+            override val thumbnail: ApiImage? = null,
             override val description: String? = null,
             override val extract: String,
             @SerialName(EXTRACT_HTML_SERIAL_NAME) override val extractHtml: String? = null,
@@ -84,6 +88,7 @@ data class FeedModel(
 sealed interface Article {
     val titles: Titles
     val originalimage: ApiImage?
+    val thumbnail: ApiImage?
     val description: String?
     val extract: String
     val extractHtml: String?

@@ -88,7 +88,21 @@ private fun ImageDetailsBody(
         val metadata =
             response.data?.query?.pages?.firstOrNull()?.imageinfo?.firstOrNull()?.extMetadata
 
-        Details(metadata = metadata, isLoading = isLoading, scrollState = scrollState)
+        Column(modifier = modifier.verticalScroll(state = scrollState)) {
+            CustomText(
+                textOrNull = "URL",
+                isLoading = isLoading,
+                style = MaterialTheme.typography.titleMedium
+            )
+            CustomText(
+                textOrNull = image?.url,
+                isLoading = isLoading,
+            )
+            Details(
+                metadata = metadata,
+                isLoading = isLoading
+            )
+        }
     }
 }
 
@@ -98,7 +112,7 @@ private fun Image(
     isLoading: Boolean,
     scrollState: ScrollState,
     scaffoldPadding: PaddingValues,
-    onClick: ()->Unit,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollPosition by remember { derivedStateOf { scrollState.value } }
@@ -147,10 +161,9 @@ private fun Image(
 private fun Details(
     metadata: Map<String, Metadata>?,
     isLoading: Boolean,
-    scrollState: ScrollState,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier = modifier.verticalScroll(state = scrollState)) {
+    Column(modifier = modifier) {
         val map = metadata ?: mapOf<String?, Metadata?>(null to null)
         map.forEach { (index, data) ->
             CustomText(

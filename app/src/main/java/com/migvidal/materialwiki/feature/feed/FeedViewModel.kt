@@ -26,7 +26,7 @@ class FeedViewModel @Inject constructor(
         viewModelScope.launch { feedProvider.fetchFeed() }
     }
 
-    fun selectItem(item: Selectable) = feedProvider.selectItem(item)
+    fun selectItem(item: Selectable?) = feedProvider.selectItem(item)
 
     init {
         fetchFeed()

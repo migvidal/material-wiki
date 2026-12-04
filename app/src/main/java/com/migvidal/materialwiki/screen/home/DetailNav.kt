@@ -3,11 +3,14 @@ package com.migvidal.materialwiki.screen.home
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.window.DialogProperties
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -16,6 +19,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.toRoute
+import com.migvidal.materialwiki.R
 import com.migvidal.materialwiki.core.ui.components.CustomAsyncImage
 import com.migvidal.materialwiki.core.ui.model.IddPageDto
 import com.migvidal.materialwiki.core.ui.model.ImageDto
@@ -34,6 +38,9 @@ import me.saket.telephoto.zoomable.rememberZoomableState
 import me.saket.telephoto.zoomable.zoomable
 
 @Serializable
+data object NothingDestination
+
+@Serializable
 data object PageDestination
 
 @Serializable
@@ -46,20 +53,21 @@ data class FullScreenImageDestination(val url: String, val width: Int, val heigh
 @Composable
 fun DetailNav(
     navController: NavHostController,
-    selectedItem: Selectable,
+    selectedItem: Selectable?,
     scaffoldPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
-
     val key = when (selectedItem) {
         is IddPageDto -> selectedItem.pageId.toString()
         is TitledPageDto -> selectedItem.titles.canonical
         is ImageDto -> selectedItem.imageDescriptor.url
+        null -> null
     }
     val destination = when (selectedItem) {
         is ImageDto -> ImageDestination(url = selectedItem.imageDescriptor.url)
         is TitledPageDto -> PageDestination
         is IddPageDto -> PageDestination
+        null -> NothingDestination
     }
 
     val articleState = run {
@@ -71,11 +79,18 @@ fun DetailNav(
         articleViewModel.state.collectAsStateWithLifecycle(initialValue = ArticleState()).value
     }
 
+    LaunchedEffect(key) {
+        navController.popBackStack(route = destination, inclusive = false)
+    }
+
     NavHost(
         modifier = modifier,
         navController = navController,
-        startDestination = destination,
+        startDestination = NothingDestination,
     ) {
+        composable<NothingDestination> {
+            Text(text = stringResource(R.string.nothing_selected))
+        }
         composable<PageDestination> {
             ArticleUi(
                 state = articleState ?: return@composable,

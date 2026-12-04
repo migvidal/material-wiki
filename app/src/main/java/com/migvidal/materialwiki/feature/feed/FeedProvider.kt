@@ -47,7 +47,7 @@ class FeedProvider @Inject constructor(val api: WikipediaApi) {
             }
     }
 
-    fun selectItem(item: Selectable) = _selectedItem.update { item }
+    fun selectItem(item: Selectable?) = _selectedItem.update { item }
 }
 
 data class FeedResponse(

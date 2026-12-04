@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -18,13 +19,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.migvidal.materialwiki.R
 import com.migvidal.materialwiki.core.ui.components.CardWithImage
+import com.migvidal.materialwiki.core.ui.components.CardWithSmallImage
 import com.migvidal.materialwiki.core.ui.components.CustomAsyncImage
-import com.migvidal.materialwiki.core.ui.components.CustomCarouselLayoutCard
+import com.migvidal.materialwiki.core.ui.components.CustomAsyncImageDefaults
+import com.migvidal.materialwiki.core.ui.components.LazyRowWithTextCard
 import com.migvidal.materialwiki.core.ui.components.CustomElevatedCard
 import com.migvidal.materialwiki.core.ui.components.CustomPreHeading
 import com.migvidal.materialwiki.core.ui.components.CustomText
@@ -189,7 +193,8 @@ private fun ImageOfTheDay(
         CustomAsyncImage(
             urlOrNull = url,
             isDataLoading = isLoading,
-            aspectRatio = img?.run { width / height.toFloat() },
+            aspectRatio = img?.run { width / height.toFloat() }
+                ?: CustomAsyncImageDefaults.DEFAULT_ASPECT_RATIO,
         )
         Column(modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp)) {
             CustomPreHeading(textOrNull = "Image of the day", isLoading = isLoading)
@@ -254,12 +259,12 @@ private fun MostReadSection(
     onItemClicked: (FeedModel.MostRead.MostReadArticle) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    CustomCarouselLayoutCard(modifier = modifier, isLoading = isLoading, header = {
+    LazyRowWithTextCard(modifier = modifier, isLoading = isLoading, header = {
         CustomPreHeading(
             textOrNull = "Most read · ${mostRead?.date}",
             isLoading = isLoading,
         )
-    }, carouselItems = mostRead?.articles ?: emptyList(), carouselItem = { item ->
+    }, rowItems = mostRead?.articles ?: emptyList(), rowItem = { item ->
         val img = item?.originalimage
         val titles = item?.titles
         val title = titles?.normalized
@@ -272,6 +277,7 @@ private fun MostReadSection(
             },
             image = {
                 CustomAsyncImage(
+                    modifier = Modifier.width(400.dp),
                     urlOrNull = img?.source,
                     isDataLoading = isLoading,
                 )
@@ -300,35 +306,44 @@ private fun OnThisDayItem(
     onItemClicked: (FeedModel.OnThisDay.OnThisDayPage) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    CustomCarouselLayoutCard(modifier = modifier, isLoading = isLoading, header = {
-        Column {
-            CustomText(
-                textOrNull = onThisDay?.year?.toString(),
-                isLoading = isLoading,
-                fontWeight = FontWeight.Bold,
-            )
-        }
-    }, leadIn = {
-        CustomText(textOrNull = onThisDay?.text, isLoading = isLoading)
-    }, carouselItems = onThisDay?.pages ?: emptyList(), carouselItem = { page ->
-        val titles = page?.titles
-        CardWithImage(
-            modifier = Modifier.padding(horizontal = 8.dp),
-            onClick = { page?.let { onItemClicked(it) } },
-            isSelected = isSelected(titles?.canonical),
-            image = {
-                val img = page?.originalimage
-                CustomAsyncImage(
-                    urlOrNull = img?.source,
-                    isDataLoading = isLoading,
+    LazyRowWithTextCard(
+        modifier = modifier,
+        isLoading = isLoading,
+        header = {
+            Column {
+                CustomText(
+                    textOrNull = onThisDay?.year?.toString(),
+                    isLoading = isLoading,
+                    fontWeight = FontWeight.Bold,
                 )
-            }) {
-            CustomText(
-                textOrNull = titles?.normalized,
-                isLoading = isLoading,
-                style = MaterialTheme.typography.titleLarge,
-            )
+            }
+        },
+        leadIn = {
+            CustomText(textOrNull = onThisDay?.text, isLoading = isLoading)
+        },
+        rowItems = onThisDay?.pages ?: emptyList(),
+        rowItem = { page ->
+            val titles = page?.titles
+            CardWithSmallImage(
+                modifier = Modifier
+                    .padding(horizontal = 8.dp),
+                onClick = { page?.let { onItemClicked(it) } },
+                isSelected = isSelected(titles?.canonical),
+                image = {
+                    val thumb = page?.thumbnail
+                    CustomAsyncImage(
+                        urlOrNull = thumb?.source,
+                        isDataLoading = isLoading,
+                        contentScale = ContentScale.Crop,
+                    )
+                }) {
+                CustomText(
+                    textOrNull = titles?.normalized,
+                    isLoading = isLoading,
+                    style = MaterialTheme.typography.titleLarge,
+                )
+            }
         }
-    })
+    )
 
 }

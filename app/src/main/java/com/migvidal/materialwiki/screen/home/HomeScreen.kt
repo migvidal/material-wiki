@@ -1,6 +1,5 @@
 package com.migvidal.materialwiki.screen.home
 
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
@@ -16,10 +15,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.migvidal.materialwiki.R
 import com.migvidal.materialwiki.core.ui.components.CustomTopAppBar
@@ -35,11 +34,12 @@ import kotlinx.coroutines.launch
 @OptIn(ExperimentalMaterial3AdaptiveApi::class)
 @Composable
 fun HomeScreen(modifier: Modifier = Modifier) {
-    val navigator = rememberListDetailPaneScaffoldNavigator<NavDto>()
+    val homeNavigator = rememberListDetailPaneScaffoldNavigator<NavDto>()
+
     val scope = rememberCoroutineScope()
     val feedViewModel: FeedViewModel = hiltViewModel()
     val feedState = feedViewModel.feedState.collectAsStateWithLifecycle(null).value
-    NavigableListDetailPaneScaffold(modifier = modifier, navigator = navigator, listPane = {
+    NavigableListDetailPaneScaffold(modifier = modifier, navigator = homeNavigator, listPane = {
         AnimatedPane {
             FeedUi(state = feedState ?: return@AnimatedPane) { event ->
                 when (event) {
@@ -59,7 +59,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                         }
                         feedViewModel.selectItem(navDto)
                         scope.launch {
-                            navigator.navigateTo(
+                            homeNavigator.navigateTo(
                                 pane = ListDetailPaneScaffoldRole.Detail,
                                 contentKey = navDto,
                             )
@@ -71,9 +71,9 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             }
         }
     }, detailPane = {
-        val key = navigator.currentDestination?.contentKey
-        val detailNavController = rememberNavController()
+        val key = homeNavigator.currentDestination?.contentKey
         var canPop by rememberSaveable { mutableStateOf(false) }
+        val detailNavController = rememberNavController()
 
         LaunchedEffect(key1 = detailNavController) {
             detailNavController.addOnDestinationChangedListener { controller, _, _ ->
@@ -89,27 +89,25 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                 is TitledPageDto -> key.titles.normalized
             }
 
-            val canGoBack = navigator.canNavigateBack() || canPop
+            val canGoBack = homeNavigator.canNavigateBack() || canPop
             CustomTopAppBar(
                 title = if (canPop) "" else title,
                 canGoBack = canGoBack,
                 onGoBack = {
                     scope.launch {
                         val navigationConsumed = detailNavController.navigateUp()
-                        if (!navigationConsumed) navigator.navigateBack()
+                        if (!navigationConsumed) {
+                            feedViewModel.selectItem(null)
+                            homeNavigator.navigateBack()
+                        }
                     }
                 },
             )
         }) { innerPadding ->
             AnimatedPane {
-                if (key == null) {
-                    Text(text = stringResource(R.string.nothing_selected))
-                    return@AnimatedPane
-                }
-
                 DetailNav(
                     navController = detailNavController,
-                    selectedItem = feedState?.selectedItem ?: return@AnimatedPane,
+                    selectedItem = feedState?.selectedItem,
                     scaffoldPadding = innerPadding,
                 )
             }

@@ -10,12 +10,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.carousel.HorizontalCenteredHeroCarousel
-import androidx.compose.material3.carousel.rememberCarouselState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -28,21 +28,18 @@ import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun <T> CustomCarouselLayoutCard(
+fun <T> LazyRowWithTextCard(
     isLoading: Boolean,
     header: @Composable RowScope.() -> Unit,
-    carouselItems: List<T>,
-    carouselItem: @Composable (itemOrNull: T?) -> Unit,
+    rowItems: List<T>,
+    rowItem: @Composable (itemOrNull: T?) -> Unit,
     modifier: Modifier = Modifier,
     leadIn: @Composable ColumnScope.() -> Unit = {},
 ) {
     CustomCard(modifier = modifier) {
         Column {
-            val defaultItems = 3
-            val size = if (carouselItems.isEmpty()) defaultItems else carouselItems.size
-            val carouselState = rememberCarouselState { size }
+            val state = rememberLazyListState()
 
             Row(
                 modifier = Modifier
@@ -53,10 +50,10 @@ fun <T> CustomCarouselLayoutCard(
             ) {
                 header()
 
-                if (!isLoading && carouselState.currentItem > 0) {
+                if (!isLoading && state.canScrollBackward) {
                     val scope = rememberCoroutineScope()
                     TextButton(
-                        onClick = { scope.launch { carouselState.animateScrollToItem(item = 0) } }
+                        onClick = { scope.launch { state.animateScrollToItem(index = 0) } }
                     ) {
                         Text("Back to first")
                     }
@@ -71,18 +68,15 @@ fun <T> CustomCarouselLayoutCard(
                 leadIn()
             }
 
-            if (carouselItems.size > 1) {
-                HorizontalCenteredHeroCarousel(
-                    modifier = Modifier.fillMaxWidth(),
-                    state = carouselState,
-                ) { index ->
-                    val item = carouselItems.getOrElse(index) { null }
-                    carouselItem(item)
+            if (rowItems.size > 1) {
+                LazyRow(state = state) {
+                    items(items = rowItems) { item ->
+                        rowItem(item)
+                    }
                 }
             } else {
-                carouselItem(carouselItems.firstOrNull())
+                rowItem(rowItems.firstOrNull())
             }
-
         }
     }
 }
