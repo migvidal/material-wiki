@@ -24,7 +24,7 @@ class FeedProvider @Inject constructor(val api: WikipediaApi) {
 
     suspend fun fetchFeed() {
         _response.update {
-            it.copy(status = if (it.data == null) RequestStatus.Loading else it.status)
+            FeedResponse(status = RequestStatus.Loading)
         }
         runCatching { api.getFeed(LocalDate.now()) }
             .onSuccess { data ->

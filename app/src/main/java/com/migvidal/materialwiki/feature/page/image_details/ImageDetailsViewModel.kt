@@ -34,8 +34,12 @@ class ImageDetailsViewModel @AssistedInject constructor(
         )
     }
 
-    init {
+    fun fetch() {
         viewModelScope.launch { imageProvider.fetchByUrl(selectedImgUrl) }
+    }
+
+    init {
+        fetch()
     }
 
     @AssistedFactory

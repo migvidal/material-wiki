@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -40,20 +41,27 @@ import com.migvidal.materialwiki.core.ui.model.IddPageDto
 import com.migvidal.materialwiki.core.ui.model.PageNavDto
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
 import com.migvidal.materialwiki.core.ui.model.TitledPageDto
+import com.migvidal.materialwiki.feature.feed.FeedEvent
 
 @Composable
 fun ArticleUi(
-    state: ArticleState ,
+    state: ArticleState,
     modifier: Modifier = Modifier,
     eventSink: (ArticleEvent) -> Unit,
 ) {
-    Surface(modifier = modifier) {
-        val connected = state.connected
-        val status = state.response?.status
-        when {
-            !connected -> Text(text = stringResource(R.string.no_internet))
-            status is RequestStatus.Failure -> Text(text = status.message)
-            else -> ArticleBody(state = state, eventSink = eventSink)
+    val status = state.response?.status
+    PullToRefreshBox(
+        modifier = modifier,
+        isRefreshing = status is RequestStatus.Loading,
+        onRefresh = { eventSink(ArticleEvent.Refresh) },
+    ) {
+        Column {
+            val connected = state.connected
+            when {
+                !connected -> Text(text = stringResource(R.string.no_internet))
+                status is RequestStatus.Failure -> Text(text = status.message)
+            }
+            ArticleBody(state = state, eventSink = eventSink)
         }
     }
 }
@@ -116,8 +124,7 @@ private fun ImagesSection(
                 .fillMaxWidth()
                 .padding(vertical = 16.dp)
                 .scale(scale = heroScale)
-                .clip(MaterialTheme.shapes.extraLarge)
-            ,
+                .clip(MaterialTheme.shapes.extraLarge),
             contentAlignment = Alignment.Center,
         ) {
             CustomAsyncImage(

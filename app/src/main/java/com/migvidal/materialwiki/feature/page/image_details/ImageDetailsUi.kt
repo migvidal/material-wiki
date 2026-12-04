@@ -15,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -32,33 +33,36 @@ import com.migvidal.materialwiki.core.ui.components.CustomAsyncImage
 import com.migvidal.materialwiki.core.ui.components.CustomText
 import com.migvidal.materialwiki.core.ui.components.HtmlView
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
+import com.migvidal.materialwiki.feature.page.article.ArticleEvent
 import com.migvidal.materialwiki.feature.page.image_details.ImageDetailsModel.MetadataPage.ImageInfo.Metadata
 import me.saket.telephoto.zoomable.rememberZoomablePeekOverlayState
 import me.saket.telephoto.zoomable.zoomablePeekOverlay
 
 @Composable
 fun ImageDetailsUi(
-    url: String,
-    mainImg: ImageDescriptor?,
+    state: ImageDetailState,
     scaffoldPadding: PaddingValues,
     modifier: Modifier = Modifier,
     eventSink: (ImageDetailsEvent) -> Unit,
 ) {
-    val viewModel = hiltViewModel<ImageDetailsViewModel, ImageDetailsViewModel.Factory> {
-        it.create(url = url, mainImg = mainImg)
-    }
-    val state = viewModel.state.collectAsStateWithLifecycle(ImageDetailState()).value
     val connected = state.connected
     val status = state.response.status
-    when {
-        !connected -> Text(text = stringResource(R.string.no_internet))
-        status is RequestStatus.Failure -> Text(text = status.message)
-        else -> ImageDetailsBody(
-            modifier = modifier,
-            state = state,
-            eventSink = eventSink,
-            scaffoldPadding = scaffoldPadding,
-        )
+    PullToRefreshBox(
+        modifier = modifier,
+        isRefreshing = status is RequestStatus.Loading,
+        onRefresh = { eventSink(ImageDetailsEvent.Refresh) },
+    ) {
+        Column(modifier) {
+            when {
+                !connected -> Text(text = stringResource(R.string.no_internet))
+                status is RequestStatus.Failure -> Text(text = status.message)
+            }
+            ImageDetailsBody(
+                state = state,
+                eventSink = eventSink,
+                scaffoldPadding = scaffoldPadding,
+            )
+        }
     }
 }
 

@@ -54,8 +54,8 @@ fun FeedUi(
             when {
                 !connected -> Text(stringResource(R.string.no_internet))
                 status is RequestStatus.Failure -> Text(text = status.message)
-                else -> FeedBody(state = state, eventSink = eventSink)
             }
+            FeedBody(state = state, eventSink = eventSink)
         }
     }
 }

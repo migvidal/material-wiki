@@ -30,8 +30,10 @@ import com.migvidal.materialwiki.feature.page.article.ArticleEvent
 import com.migvidal.materialwiki.feature.page.article.ArticleState
 import com.migvidal.materialwiki.feature.page.article.ArticleUi
 import com.migvidal.materialwiki.feature.page.article.ArticleViewModel
+import com.migvidal.materialwiki.feature.page.image_details.ImageDetailState
 import com.migvidal.materialwiki.feature.page.image_details.ImageDetailsEvent
 import com.migvidal.materialwiki.feature.page.image_details.ImageDetailsUi
+import com.migvidal.materialwiki.feature.page.image_details.ImageDetailsViewModel
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import me.saket.telephoto.zoomable.rememberZoomableState
@@ -70,14 +72,18 @@ fun DetailNav(
         null -> NothingDestination
     }
 
-    val articleState = run {
+    val articleViewModel = run {
         if (selectedItem !is PageNavDto) return@run null
-        val articleViewModel = hiltViewModel<ArticleViewModel, ArticleViewModel.Factory>(
+        hiltViewModel<ArticleViewModel, ArticleViewModel.Factory>(
             key = key,
             creationCallback = { it.create(selectedItem) },
         )
+    }
+    val articleState = run {
+        articleViewModel ?: return@run null
         articleViewModel.state.collectAsStateWithLifecycle(initialValue = ArticleState()).value
     }
+
 
     LaunchedEffect(key) {
         navController.popBackStack(route = destination, inclusive = false)
@@ -100,19 +106,24 @@ fun DetailNav(
                     is ArticleEvent.ImageClicked -> {
                         navController.navigate(route = ImageDestination(event.url))
                     }
+
+                    ArticleEvent.Refresh -> articleViewModel?.fetch()
                 }
             }
         }
-        composable<ImageDestination> {
-            val args = it.toRoute<ImageDestination>()
+        composable<ImageDestination> { backStackEntry ->
+            val args = backStackEntry.toRoute<ImageDestination>()
             val mainImg = if (selectedItem is ImageDto) {
                 selectedItem.imageDescriptor
             } else {
                 articleState?.mainImage
             }
+            val viewModel = hiltViewModel<ImageDetailsViewModel, ImageDetailsViewModel.Factory> {
+                it.create(url =  args.url, mainImg = mainImg)
+            }
+            val state = viewModel.state.collectAsStateWithLifecycle(ImageDetailState()).value
             ImageDetailsUi(
-                url = args.url,
-                mainImg = mainImg,
+                state = state,
                 scaffoldPadding = scaffoldPadding,
             ) { event ->
                 when (event) {
@@ -122,6 +133,8 @@ fun DetailNav(
                         }
                         navController.navigate(route)
                     }
+
+                    ImageDetailsEvent.Refresh -> viewModel.fetch()
                 }
             }
         }

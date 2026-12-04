@@ -23,7 +23,9 @@ class ImageDetailsProvider @Inject constructor(private val api: WikiCommonsApi) 
     }
 
     suspend fun fetchByName(name: String) {
-        ImageDetailsResponse(status = RequestStatus.Loading)
+        _response.update {
+            ImageDetailsResponse(status = RequestStatus.Loading)
+        }
         runCatching { api.getImageMetadata(name) }
             .onSuccess { handleSuccess(it) }
             .onFailure { handleFailure(it)}
