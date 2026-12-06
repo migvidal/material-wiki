@@ -1,5 +1,6 @@
 package com.migvidal.materialwiki.screen.home
 
+import android.util.Log
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -118,10 +119,13 @@ fun DetailNav(
             } else {
                 articleState?.mainImage
             }
-            val viewModel = hiltViewModel<ImageDetailsViewModel, ImageDetailsViewModel.Factory> {
-                it.create(url =  args.url, mainImg = mainImg)
-            }
-            val state = viewModel.state.collectAsStateWithLifecycle(ImageDetailState()).value
+
+            val viewModel =
+                hiltViewModel<ImageDetailsViewModel, ImageDetailsViewModel.Factory>(key = args.url) {
+                    it.create(url = args.url, mainImg = mainImg)
+                }
+            val state = viewModel.state.collectAsStateWithLifecycle(initialValue = ImageDetailState()).value
+
             ImageDetailsUi(
                 state = state,
                 scaffoldPadding = scaffoldPadding,

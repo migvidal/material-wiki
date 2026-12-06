@@ -1,0 +1,109 @@
+{
+  "response": {
+    "version": "0.92",
+    "file": {
+      "name": "Sachertorte DSC03027.JPG",
+      "title": "File:Sachertorte_DSC03027.JPG",
+      "urls": {
+        "file": "https://upload.wikimedia.org/wikipedia/commons/b/b8/Sachertorte_DSC03027.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=original",
+        "description": {
+          "language": [],
+          "value": "https://commons.wikimedia.org/wiki/File:Sachertorte_DSC03027.JPG"
+        },
+        "thumbnail": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Sachertorte_DSC03027.JPG/120px-Sachertorte_DSC03027.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail"
+      },
+      "size": "900003",
+      "width": "2592",
+      "height": "1944",
+      "uploader": "Hohum",
+      "upload_date": "2009-08-21T17:34:24Z",
+      "sha1": "af10a7d2310dfee42f7403eaa62224b0ada6b167",
+      "date": "2005",
+      "author": "<a href=\"https://commons.wikimedia.org/wiki/User:David.Monniaux\" title=\"User:David.Monniaux\">David Monniaux</a>",
+      "source": "<span class=\"int-own-work\" lang=\"en\">Own work</span>"
+    },
+    "meta": {
+      "item": [
+        {
+          "name": "MEDIAWIKI_EXIF_VERSION",
+          "value": "1"
+        }
+      ]
+    },
+    "description": {
+      "language": [
+        {
+          "code": "default",
+          "value": "<a href=\"https://commons.wikimedia.org/wiki/Sachertorte\" title=\"Sachertorte\">Sachertorte</a> from the Hotel Sacher, Vienna."
+        }
+      ]
+    },
+    "categories": {
+      "category": [
+        "Cake triangles",
+        "License migration completed",
+        "Paper napkins with food",
+        "Sachertorte at Hotel Sacher",
+        "Whipped cream"
+      ]
+    },
+    "licenses": {
+      "license": [
+        {
+          "name": "CC-BY-SA-2.0"
+        },
+        {
+          "name": "CC-BY-SA-2.0-FR"
+        },
+        {
+          "name": "CC-BY-SA-3.0-migrated"
+        },
+        {
+          "name": "GFDL",
+          "full_name": "GNU Free Documentation License",
+          "attach_full_license_text": "1",
+          "attribute_author": "1",
+          "keep_under_same_license": "1",
+          "keep_under_similar_license": "0",
+          "license_logo_url": "http://upload.wikimedia.org/wikipedia/commons/thumb/2/22/Heckert_GNU_white.svg/64px-Heckert_GNU_white.svg.png",
+          "license_info_url": "http://www.gnu.org/copyleft/fdl.html",
+          "license_text_url": "http://www.gnu.org/licenses/fdl.txt"
+        }
+      ]
+    },
+    "versions": {
+      "version": [
+        {
+          "timestamp": "2009-08-21T17:34:24Z",
+          "user": "Hohum",
+          "size": "900003",
+          "width": "2592",
+          "height": "1944",
+          "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Sachertorte_DSC03027.JPG/120px-Sachertorte_DSC03027.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "thumbwidth": "120",
+          "thumbheight": "90",
+          "responsiveUrls": "{\"2\":\"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Sachertorte_DSC03027.JPG/250px-Sachertorte_DSC03027.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail\"}",
+          "thumbattribs": "{\"src\":\"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Sachertorte_DSC03027.JPG/120px-Sachertorte_DSC03027.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail\",\"decoding\":\"async\",\"loading\":\"lazy\",\"width\":120,\"height\":90,\"srcset\":\"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Sachertorte_DSC03027.JPG/250px-Sachertorte_DSC03027.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail 2x\"}",
+          "descriptionurl": "https://commons.wikimedia.org/wiki/File:Sachertorte_DSC03027.JPG",
+          "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/131829",
+          "sha1": "af10a7d2310dfee42f7403eaa62224b0ada6b167"
+        },
+        {
+          "timestamp": "2005-05-06T12:14:23Z",
+          "user": "David.Monniaux",
+          "size": "1811472",
+          "width": "2592",
+          "height": "1944",
+          "thumburl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/archive/b/b8/20090821173423%21Sachertorte_DSC03027.JPG/120px-Sachertorte_DSC03027.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+          "thumbwidth": "120",
+          "thumbheight": "90",
+          "responsiveUrls": "{\"2\":\"https://thumb.wikimedia.org/wikipedia/commons/thumb/archive/b/b8/20090821173423%21Sachertorte_DSC03027.JPG/250px-Sachertorte_DSC03027.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail\"}",
+          "thumbattribs": "{\"src\":\"https://thumb.wikimedia.org/wikipedia/commons/thumb/archive/b/b8/20090821173423%21Sachertorte_DSC03027.JPG/120px-Sachertorte_DSC03027.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail\",\"decoding\":\"async\",\"loading\":\"lazy\",\"width\":120,\"height\":90,\"srcset\":\"https://thumb.wikimedia.org/wikipedia/commons/thumb/archive/b/b8/20090821173423%21Sachertorte_DSC03027.JPG/250px-Sachertorte_DSC03027.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail 2x\"}",
+          "descriptionurl": "https://commons.wikimedia.org/wiki/File:Sachertorte_DSC03027.JPG",
+          "descriptionshorturl": "https://commons.wikimedia.org/wiki/Special:Redirect/page/131829",
+          "sha1": "f97f34c1a9b3069fbb72e3684fe1cd35fefaf122"
+        }
+      ]
+    }
+  }
+}

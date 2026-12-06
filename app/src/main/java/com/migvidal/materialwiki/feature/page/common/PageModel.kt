@@ -1,8 +1,8 @@
 package com.migvidal.materialwiki.feature.page.common
 
-import com.migvidal.materialwiki.core.network.api.common_model.ApiImage
-import com.migvidal.materialwiki.core.network.api.common_model.Page
-import com.migvidal.materialwiki.core.network.api.common_model.Query
+import com.migvidal.materialwiki.core.network.api.core.ApiImage
+import com.migvidal.materialwiki.core.network.api.core.Page
+import com.migvidal.materialwiki.core.network.api.core.Query
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 

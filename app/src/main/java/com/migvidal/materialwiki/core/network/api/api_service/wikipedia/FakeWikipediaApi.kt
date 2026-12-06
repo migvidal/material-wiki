@@ -3,6 +3,7 @@ package com.migvidal.materialwiki.core.network.api.api_service.wikipedia
 import android.content.Context
 import android.content.res.Resources
 import com.migvidal.materialwiki.R
+import com.migvidal.materialwiki.core.network.api.core.FAKE_DELAY
 import com.migvidal.materialwiki.feature.feed.FeedModel
 import com.migvidal.materialwiki.feature.page.common.PageModel
 import com.migvidal.materialwiki.feature.search.SearchModel
@@ -13,12 +14,9 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
 import java.time.LocalDate
 import javax.inject.Inject
-import kotlin.time.Duration.Companion.seconds
-
-private val FAKE_DELAY = 2.seconds
 
 @OptIn(ExperimentalSerializationApi::class)
-class FakeOfflineWikipediaApi @Inject constructor(@param:ApplicationContext private val context: Context, private val json: Json) :
+class FakeWikipediaApi @Inject constructor(@param:ApplicationContext private val context: Context, private val json: Json) :
     WikipediaApi {
     private val resources: Resources = context.resources
 

@@ -1,6 +1,6 @@
 package com.migvidal.materialwiki.feature.feed
 
-import com.migvidal.materialwiki.core.network.api.common_model.ImageDescriptor
+import com.migvidal.materialwiki.core.network.api.core.ImageDescriptor
 import com.migvidal.materialwiki.core.ui.components.MostRead
 
 sealed interface FeedEvent {

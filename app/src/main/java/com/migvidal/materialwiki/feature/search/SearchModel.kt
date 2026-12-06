@@ -1,7 +1,7 @@
 package com.migvidal.materialwiki.feature.search
 
-import com.migvidal.materialwiki.core.network.api.common_model.Page
-import com.migvidal.materialwiki.core.network.api.common_model.Query
+import com.migvidal.materialwiki.core.network.api.core.Page
+import com.migvidal.materialwiki.core.network.api.core.Query
 import kotlinx.serialization.Serializable
 
 @Serializable

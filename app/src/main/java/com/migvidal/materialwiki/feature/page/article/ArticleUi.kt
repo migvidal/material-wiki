@@ -9,10 +9,8 @@ import androidx.compose.foundation.layout.GridTrackSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -24,24 +22,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.migvidal.materialwiki.R
-import com.migvidal.materialwiki.core.network.api.common_model.ImageDescriptor
+import com.migvidal.materialwiki.core.network.api.core.ImageDescriptor
 import com.migvidal.materialwiki.core.ui.components.CustomAsyncImage
 import com.migvidal.materialwiki.core.ui.components.CustomText
 import com.migvidal.materialwiki.core.ui.components.MostReadInfo
 import com.migvidal.materialwiki.core.ui.components.parallax
-import com.migvidal.materialwiki.core.ui.model.IddPageDto
-import com.migvidal.materialwiki.core.ui.model.PageNavDto
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
-import com.migvidal.materialwiki.core.ui.model.TitledPageDto
-import com.migvidal.materialwiki.feature.feed.FeedEvent
 
 @Composable
 fun ArticleUi(

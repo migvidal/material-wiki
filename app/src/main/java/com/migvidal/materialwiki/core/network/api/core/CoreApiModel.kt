@@ -1,4 +1,4 @@
-package com.migvidal.materialwiki.core.network.api.common_model
+package com.migvidal.materialwiki.core.network.api.core
 import android.os.Parcelable
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable

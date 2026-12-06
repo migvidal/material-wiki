@@ -1,23 +1,18 @@
 package com.migvidal.materialwiki.feature.page.image_details
 
-import com.migvidal.materialwiki.core.network.api.common_model.Page
-import com.migvidal.materialwiki.core.network.api.common_model.Query
-import com.migvidal.materialwiki.feature.page.common.PageModel
+import com.migvidal.materialwiki.core.network.api.core.Page
+import com.migvidal.materialwiki.core.network.api.core.Query
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Polymorphic
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
-import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.JsonContentPolymorphicSerializer
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.double
 import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.jsonPrimitive
 
 @Serializable
 class ImageDetailsModel(

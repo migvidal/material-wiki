@@ -1,9 +1,9 @@
 package com.migvidal.materialwiki.core.network.api.di
 
 import com.migvidal.materialwiki.BuildConfig
-import com.migvidal.materialwiki.core.network.api.api_service.wikimedia_commons.FakeOfflineWikiCommonsApi
-import com.migvidal.materialwiki.core.network.api.api_service.wikimedia_commons.NetworkWikiCommonsApi
-import com.migvidal.materialwiki.core.network.api.api_service.wikipedia.FakeOfflineWikipediaApi
+import com.migvidal.materialwiki.core.network.api.api_service.magnus_tools_wiki_commons.FakeMagnusToolsWikiCommonsApi
+import com.migvidal.materialwiki.core.network.api.api_service.magnus_tools_wiki_commons.NetworkMagnusToolsWikiCommonsApi
+import com.migvidal.materialwiki.core.network.api.api_service.wikipedia.FakeWikipediaApi
 import com.migvidal.materialwiki.core.network.api.api_service.wikipedia.NetworkWikipediaApi
 import dagger.Module
 import dagger.Provides
@@ -18,14 +18,14 @@ const val IS_MOCKED = BuildConfig.FLAVOR == "mocked"
 @InstallIn(SingletonComponent::class)
 object WikipediaApiModule {
     @Provides
-    fun providesApiService(fakeApi: FakeOfflineWikipediaApi, networkApi: NetworkWikipediaApi) =
+    fun providesApiService(fakeApi: FakeWikipediaApi, networkApi: NetworkWikipediaApi) =
         if (IS_MOCKED) fakeApi else networkApi
 }
 
 @Module
 @InstallIn(SingletonComponent::class)
-object WikiCommonsApiModule {
+object MagnusToolsWikiCommonsApiModule {
     @Provides
-    fun providesApiService(fakeApi: FakeOfflineWikiCommonsApi, networkApi: NetworkWikiCommonsApi) =
+    fun providesApiService(fakeApi: FakeMagnusToolsWikiCommonsApi, networkApi: NetworkMagnusToolsWikiCommonsApi) =
         if (IS_MOCKED) fakeApi else networkApi
 }

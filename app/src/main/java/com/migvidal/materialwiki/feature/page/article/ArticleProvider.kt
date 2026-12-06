@@ -1,6 +1,5 @@
 package com.migvidal.materialwiki.feature.page.article
 
-import com.migvidal.materialwiki.core.network.api.common_model.ImageDescriptor
 import com.migvidal.materialwiki.core.ui.model.DataResponse
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
 import com.migvidal.materialwiki.feature.page.common.PageModel
@@ -8,7 +7,6 @@ import com.migvidal.materialwiki.feature.page.common.PageRepository
 import io.ktor.utils.io.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.update
 import java.time.Instant
@@ -19,7 +17,7 @@ import javax.inject.Singleton
 class ArticleProvider @Inject constructor(private val pageRepository: PageRepository) {
     private val _response = MutableStateFlow(ArticleResponse())
     val response = _response.asStateFlow()
-    val images = response.mapNotNull { it.data?.images }
+    val images = response.mapNotNull { it.data?.images ?: emptyList() }
 
     suspend fun fetchByTitle(title: String) {
         fetch { pageRepository.getByTitle(title) }

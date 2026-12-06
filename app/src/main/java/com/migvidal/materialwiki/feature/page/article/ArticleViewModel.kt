@@ -3,21 +3,17 @@ package com.migvidal.materialwiki.feature.page.article
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.migvidal.materialwiki.core.network.NetworkManager
-import com.migvidal.materialwiki.core.network.api.common_model.ImageDescriptor
+import com.migvidal.materialwiki.core.network.api.core.ImageDescriptor
 import com.migvidal.materialwiki.core.ui.components.MostRead
 import com.migvidal.materialwiki.core.ui.model.IddPageDto
-import com.migvidal.materialwiki.core.ui.model.ImageDto
 import com.migvidal.materialwiki.core.ui.model.PageNavDto
 import com.migvidal.materialwiki.core.ui.model.TitledPageDto
-import com.migvidal.materialwiki.feature.page.common.PageRepository
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import javax.inject.Inject
 
 @HiltViewModel(assistedFactory = ArticleViewModel.Factory::class)
 class ArticleViewModel @AssistedInject constructor(

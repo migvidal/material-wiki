@@ -1,9 +1,8 @@
 package com.migvidal.materialwiki.feature.feed
 
 import android.os.Parcelable
-import com.migvidal.materialwiki.core.network.api.common_model.ApiImage
-import com.migvidal.materialwiki.core.network.api.common_model.ImageDescriptor
-import com.migvidal.materialwiki.core.network.api.common_model.Page
+import com.migvidal.materialwiki.core.network.api.core.ApiImage
+import com.migvidal.materialwiki.core.network.api.core.Page
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable

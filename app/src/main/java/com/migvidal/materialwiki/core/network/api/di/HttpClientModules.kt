@@ -19,7 +19,7 @@ import kotlinx.serialization.json.Json
 import javax.inject.Named
 
 const val WIKIPEDIA_CLIENT = "wikipedia"
-const val WIKI_COMMONS_CLIENT = "wikiCommons"
+const val MAGNUS_TOOLS_WIKI_COMMONS_CLIENT = "magnusToolsWikiCommons"
 val commonSegments = listOf("w", "api.php")
 val commonParameters = mapOf("action" to "query", "format" to "json", "formatversion" to "2")
 
@@ -42,17 +42,17 @@ object WikipediaHttpClientModule {
 
 @Module(includes = [ContextModule::class, JsonModule::class])
 @InstallIn(SingletonComponent::class)
-object WikiCommonsHttpClientModule {
-    val metadataParameters = mapOf("prop" to "imageinfo", "iiprop" to "extmetadata")
+object MagnusToolsWikiCommonsHttpClientModule {
+    val parameters = mapOf("versions" to "1", "meta" to "1", "format" to "json")
 
     @Provides
-    @Named(WIKI_COMMONS_CLIENT)
+    @Named(MAGNUS_TOOLS_WIKI_COMMONS_CLIENT)
     fun provides(context: Context, json: Json) = createHttpClient(
         json = json,
         context = context,
-        host = "commons.wikimedia.org",
-        pathSegments = commonSegments,
-        parameters = commonParameters + metadataParameters,
+        host = "magnustools.toolforge.org",
+        pathSegments = emptyList(),
+        parameters =  parameters,
     )
 }
 

@@ -1,10 +1,8 @@
 package com.migvidal.materialwiki.feature.page.image_details
 
-import com.migvidal.materialwiki.core.network.api.api_service.wikimedia_commons.WikiCommonsApi
+import com.migvidal.materialwiki.core.network.api.api_service.magnus_tools_wiki_commons.MagnusToolsWikiCommonsApi
 import com.migvidal.materialwiki.core.ui.model.DataResponse
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
-import com.migvidal.materialwiki.feature.page.article.Article
-import com.migvidal.materialwiki.feature.page.article.ArticleResponse
 import io.ktor.utils.io.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,12 +10,12 @@ import kotlinx.coroutines.flow.update
 import java.time.Instant
 import javax.inject.Inject
 
-class ImageDetailsProvider @Inject constructor(private val api: WikiCommonsApi) {
+class ImageDetailsProvider @Inject constructor(private val magnus: MagnusToolsWikiCommonsApi) {
     private val _response = MutableStateFlow(ImageDetailsResponse())
     val response = _response.asStateFlow()
 
     suspend fun fetchByUrl(url: String) {
-        val filename = "File:" + url.split('/').last()
+        val filename = url.split('/').last()
         val withoutJunk = filename.split("?").first()
         fetchByName(withoutJunk)
     }
@@ -26,12 +24,12 @@ class ImageDetailsProvider @Inject constructor(private val api: WikiCommonsApi) 
         _response.update {
             ImageDetailsResponse(status = RequestStatus.Loading)
         }
-        runCatching { api.getImageMetadata(name) }
+        runCatching { magnus.getImageInfo(name = name, thumbnailWidth = 120, thumbnailHeight = 120) }
             .onSuccess { handleSuccess(it) }
             .onFailure { handleFailure(it)}
     }
 
-    private fun handleSuccess(imageDetailsModel: ImageDetailsModel) = _response.update {
+    private fun handleSuccess(imageDetailsModel: MagnusToolsImageDetailsModel) = _response.update {
         ImageDetailsResponse(data = imageDetailsModel)
     }
 
@@ -44,11 +42,10 @@ class ImageDetailsProvider @Inject constructor(private val api: WikiCommonsApi) 
             )
         )
     }
-
 }
 
 data class ImageDetailsResponse(
-    override val data: ImageDetailsModel? = null,
+    override val data: MagnusToolsImageDetailsModel? = null,
     override val lastUpdatedAt: Instant = Instant.now(),
     override val status: RequestStatus = RequestStatus.Success,
-) : DataResponse<ImageDetailsModel?>
+) : DataResponse<MagnusToolsImageDetailsModel?>

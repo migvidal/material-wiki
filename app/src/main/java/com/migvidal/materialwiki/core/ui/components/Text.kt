@@ -32,8 +32,8 @@ private fun Modifier.loading() = this
 @Composable
 fun CustomText(
     textOrNull: String?,
-    isLoading: Boolean,
     modifier: Modifier = Modifier,
+    isLoading: Boolean = false,
     style: TextStyle = TextStyle.Default,
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
@@ -52,8 +52,8 @@ fun CustomText(
 @Composable
 fun CustomText(
     annotatedStringOrNull: AnnotatedString?,
-    isLoading: Boolean,
     modifier: Modifier = Modifier,
+    isLoading: Boolean = false,
     style: TextStyle = TextStyle.Default,
     color: Color = Color.Unspecified,
     fontWeight: FontWeight? = null,
