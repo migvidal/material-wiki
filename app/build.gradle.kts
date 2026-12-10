@@ -4,7 +4,12 @@ plugins {
     kotlin("plugin.serialization") version libs.versions.serialization
     alias(libs.plugins.devtools.ksp)
     alias(libs.plugins.hilt.android)
+    alias(libs.plugins.room)
     id("org.jetbrains.kotlin.plugin.parcelize")
+}
+
+room3 {
+    schemaDirectory("$projectDir/schemas")
 }
 
 android {
@@ -84,5 +89,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.bundles.compose.adaptive)
+    implementation(libs.room.runtime)
+    ksp(libs.room.compiler)
 
 }

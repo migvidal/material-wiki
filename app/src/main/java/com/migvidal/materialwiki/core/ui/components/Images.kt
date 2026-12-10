@@ -34,14 +34,14 @@ object CustomAsyncImageDefaults {
 
 @Composable
 fun CustomAsyncImage(
-    urlOrNull: String?,
+    uriOrNull: String?,
     isDataLoading: Boolean,
     modifier: Modifier = Modifier,
     aspectRatio: Float = CustomAsyncImageDefaults.DEFAULT_ASPECT_RATIO,
     contentScale: ContentScale = ContentScale.Crop,
 ) {
     var imageStatus by remember { mutableStateOf<RequestStatus>(RequestStatus.Loading) }
-    val boxModifier = if (urlOrNull == null && isDataLoading) {
+    val boxModifier = if (uriOrNull == null && isDataLoading) {
         Modifier
             .aspectRatio(aspectRatio)
             .shimmer()
@@ -64,9 +64,8 @@ fun CustomAsyncImage(
     }
 
     val context = LocalContext.current
-    val headers = NetworkHeaders.Builder().add(USER_AGENT_KEY, getUserAgent(context)).build()
 
-    val isVisible = imageStatus !is RequestStatus.Failure && urlOrNull != null
+    val isVisible = imageStatus !is RequestStatus.Failure && uriOrNull != null
 
     Box(
         modifier = modifier
@@ -75,8 +74,7 @@ fun CustomAsyncImage(
     ) {
         if (isVisible) {
             val request = ImageRequest.Builder(context)
-                .data(urlOrNull)
-                .httpHeaders(headers)
+                .data(uriOrNull)
                 .build()
             AsyncImage(
                 modifier = Modifier

@@ -2,6 +2,7 @@ package com.migvidal.materialwiki.feature.feed
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.migvidal.materialwiki.core.network.ConnectionStatus
 import com.migvidal.materialwiki.core.network.NetworkManager
 import com.migvidal.materialwiki.core.ui.model.Selectable
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -12,18 +13,22 @@ import javax.inject.Inject
 @HiltViewModel
 class FeedViewModel @Inject constructor(
     private val feedProvider: FeedProvider,
-    networkManager: NetworkManager,
+    private val networkManager: NetworkManager,
 ) : ViewModel() {
+    private val connectionStatus = networkManager.status
     val feedState = combine(
         flow = feedProvider.response,
-        flow2 = networkManager.isConnected,
+        flow2 = connectionStatus,
         flow3 = feedProvider.selectedItem,
-    ) { response, connected, item ->
+    ) { response, conStatus, item ->
+        val connected = conStatus == ConnectionStatus.GAINED
         FeedState(response = response, connected = connected, selectedItem = item)
     }
 
     fun fetchFeed() {
-        viewModelScope.launch { feedProvider.fetchFeed() }
+        if (connectionStatus.value == ConnectionStatus.GAINED) {
+            viewModelScope.launch { feedProvider.fetchFeed() }
+        }
     }
 
     fun selectItem(item: Selectable?) = feedProvider.selectItem(item)

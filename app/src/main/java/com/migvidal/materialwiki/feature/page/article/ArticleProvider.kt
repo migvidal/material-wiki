@@ -2,6 +2,7 @@ package com.migvidal.materialwiki.feature.page.article
 
 import com.migvidal.materialwiki.core.ui.model.DataResponse
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
+import com.migvidal.materialwiki.feature.feed.model.toDescriptor
 import com.migvidal.materialwiki.feature.page.common.PageModel
 import com.migvidal.materialwiki.feature.page.common.PageRepository
 import io.ktor.utils.io.CancellationException
@@ -54,7 +55,7 @@ class ArticleProvider @Inject constructor(private val pageRepository: PageReposi
                 data = Article(
                     title = page.title,
                     summary = page.pageprops?.wikibaseShortDesc ?: "",
-                    images = images,
+                    images = emptyList(),//TODO
                 ),
             )
         }    }

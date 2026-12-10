@@ -2,7 +2,7 @@ package com.migvidal.materialwiki.core.network.api.api_service.wikipedia
 
 import androidx.compose.ui.text.intl.Locale
 import com.migvidal.materialwiki.core.network.api.di.WIKIPEDIA_CLIENT
-import com.migvidal.materialwiki.feature.feed.FeedModel
+import com.migvidal.materialwiki.feature.feed.model.ApiFeed
 import com.migvidal.materialwiki.feature.page.common.PageModel
 import com.migvidal.materialwiki.feature.search.SearchModel
 import io.ktor.client.HttpClient
@@ -10,7 +10,8 @@ import io.ktor.client.call.body
 import io.ktor.client.request.get
 import io.ktor.http.appendPathSegments
 import io.ktor.util.StringValuesBuilder
-import java.time.LocalDate
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.number
 import javax.inject.Inject
 import javax.inject.Named
 
@@ -59,15 +60,15 @@ class NetworkWikipediaApi @Inject constructor(@Named(WIKIPEDIA_CLIENT) private v
         }.body<SearchModel>()
     }
 
-    override suspend fun getFeed(forDate: LocalDate): FeedModel {
+    override suspend fun getFeed(forDate: LocalDate): ApiFeed {
         return httpClient.get("https://api.wikimedia.org/feed/v1/wikipedia/en/featured/") {
             url {
                 val yyyy = forDate.year.toString()
-                val mm = forDate.monthValue.paddedLeading()
-                val dd = forDate.dayOfMonth.paddedLeading()
+                val mm = forDate.month.number.paddedLeading()
+                val dd = forDate.day.paddedLeading()
                 appendPathSegments(yyyy, mm, dd)
             }
-        }.body<FeedModel>()
+        }.body<ApiFeed>()
     }
 }
 

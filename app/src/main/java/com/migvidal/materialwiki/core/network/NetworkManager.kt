@@ -5,6 +5,7 @@ import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
 import android.net.NetworkRequest
+import com.migvidal.materialwiki.core.network.ConnectionStatus.*
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,17 +15,26 @@ import javax.inject.Singleton
 
 @Singleton
 class NetworkManager @Inject constructor(@ApplicationContext private val context: Context) {
-    private val _isConnected = MutableStateFlow(true)
-    val isConnected = _isConnected.asStateFlow()
+    private val _status = MutableStateFlow(LOSING)
+    val status = _status.asStateFlow()
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
-            _isConnected.update { true }
+            _status.update { GAINED }
         }
 
         override fun onLost(network: Network) {
-            _isConnected.update { false }
+            _status.update { LOST }
         }
+
+        override fun onUnavailable() {
+            _status.update { LOST }
+        }
+
+        override fun onLosing(network: Network, maxMsToLive: Int) {
+            _status.update { LOSING }
+        }
+
     }
 
     private fun makeRequest() {
@@ -43,4 +53,8 @@ class NetworkManager @Inject constructor(@ApplicationContext private val context
         makeRequest()
     }
 
+}
+
+enum class ConnectionStatus {
+    GAINED, LOSING, LOST
 }

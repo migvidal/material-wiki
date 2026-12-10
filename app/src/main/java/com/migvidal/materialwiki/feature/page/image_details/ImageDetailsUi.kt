@@ -42,6 +42,7 @@ import com.migvidal.materialwiki.core.ui.components.CustomAsyncImage
 import com.migvidal.materialwiki.core.ui.components.CustomText
 import com.migvidal.materialwiki.core.ui.components.HtmlView
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
+import com.migvidal.materialwiki.feature.feed.model.UiImage
 import me.saket.telephoto.zoomable.rememberZoomablePeekOverlayState
 import me.saket.telephoto.zoomable.zoomablePeekOverlay
 
@@ -128,7 +129,7 @@ private fun ImageDetailsBody(
 
 @Composable
 private fun Image(
-    image: ImageDescriptor?,
+    image: UiImage?,
     isLoading: Boolean,
     listState: LazyListState,
     scaffoldPadding: PaddingValues,
@@ -183,7 +184,7 @@ private fun Image(
                 .onSizeChanged {
                     width = it.width
                 },
-            urlOrNull = image?.url,
+            uriOrNull = image?.fileLocalUri,
             isDataLoading = isLoading,
             aspectRatio = ratio,
         )

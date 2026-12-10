@@ -4,15 +4,15 @@ import android.content.Context
 import android.content.res.Resources
 import com.migvidal.materialwiki.R
 import com.migvidal.materialwiki.core.network.api.core.FAKE_DELAY
-import com.migvidal.materialwiki.feature.feed.FeedModel
+import com.migvidal.materialwiki.feature.feed.model.ApiFeed
 import com.migvidal.materialwiki.feature.page.common.PageModel
 import com.migvidal.materialwiki.feature.search.SearchModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.delay
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
-import java.time.LocalDate
 import javax.inject.Inject
 
 @OptIn(ExperimentalSerializationApi::class)
@@ -38,9 +38,9 @@ class FakeWikipediaApi @Inject constructor(@param:ApplicationContext private val
         return json.decodeFromStream<SearchModel>(inputStream)
     }
 
-    override suspend fun getFeed(forDate: LocalDate): FeedModel {
+    override suspend fun getFeed(forDate: LocalDate): ApiFeed {
         val inputStream = resources.openRawResource(R.raw.feed)
         delay(FAKE_DELAY)
-        return json.decodeFromStream<FeedModel>(inputStream)
+        return json.decodeFromStream<ApiFeed>(inputStream)
     }
 }

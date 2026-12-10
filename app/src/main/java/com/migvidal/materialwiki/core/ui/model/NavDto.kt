@@ -1,45 +1,33 @@
 package com.migvidal.materialwiki.core.ui.model
 
-import android.os.Parcelable
-import com.migvidal.materialwiki.core.network.api.core.ImageDescriptor
-import com.migvidal.materialwiki.core.ui.components.MostRead
-import com.migvidal.materialwiki.feature.feed.Titles
-import kotlinx.parcelize.Parcelize
-import kotlinx.serialization.Serializable
+import com.migvidal.materialwiki.feature.feed.model.UiImage
+import com.migvidal.materialwiki.feature.feed.model.UiMostReadInfo
+import com.migvidal.materialwiki.feature.feed.model.UiTitles
 
 
 sealed interface Selectable
 
-@Serializable
-@Parcelize
-sealed interface NavDto : Parcelable, Selectable
+sealed interface NavDto : Selectable
 
-@Parcelize
-@Serializable
 sealed interface PageNavDto : NavDto {
-    val mainImage: ImageDescriptor?
-    val mostReadInfo: MostRead?
+    val mainImage: UiImage?
+    val mostReadInfo: UiMostReadInfo?
 }
 
-@Parcelize
-@Serializable
+
 data class TitledPageDto(
-    override val mainImage: ImageDescriptor?,
-    override val mostReadInfo: MostRead?,
-    val titles: Titles,
+    override val mainImage: UiImage?,
+    override val mostReadInfo: UiMostReadInfo?,
+    val titles: UiTitles,
 ) : PageNavDto
 
-@Parcelize
-@Serializable
 data class IddPageDto(
-    override val mainImage: ImageDescriptor?,
-    override val mostReadInfo: MostRead?,
+    override val mainImage: UiImage?,
+    override val mostReadInfo: UiMostReadInfo?,
     val pageId: Int,
 ) : PageNavDto
 
-@Parcelize
-@Serializable
 data class ImageDto(
     val title: String,
-    val imageDescriptor: ImageDescriptor,
+    val image: UiImage,
 ) : NavDto

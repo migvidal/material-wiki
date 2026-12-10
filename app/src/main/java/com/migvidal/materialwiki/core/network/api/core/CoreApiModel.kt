@@ -1,5 +1,6 @@
 package com.migvidal.materialwiki.core.network.api.core
 import android.os.Parcelable
+import com.migvidal.materialwiki.feature.feed.model.UiImage
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
 
@@ -34,9 +35,8 @@ data class ApiImage(
     val source: String? = null,
     val url: String? = null,
 ) : Sizeable {
-    fun toDescriptor(): ImageDescriptor? {
-        val link = source ?: url ?: return null
-        return ImageDescriptor(height = height, width = width, url = link)
+    fun toUiImage(): UiImage? {
+        return null//TODO
     }
 }
 

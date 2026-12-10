@@ -1,7 +1,6 @@
 package com.migvidal.materialwiki.screen.home
 
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.ExperimentalMaterial3AdaptiveApi
 import androidx.compose.material3.adaptive.layout.AnimatedPane
 import androidx.compose.material3.adaptive.layout.ListDetailPaneScaffoldRole
@@ -18,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.migvidal.materialwiki.R
 import com.migvidal.materialwiki.core.ui.components.CustomTopAppBar
@@ -46,7 +44,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                     is FeedEvent.ClickEvent -> {
                         val navDto = when (event) {
                             is FeedEvent.ImageClicked -> {
-                                ImageDto(title = event.title, imageDescriptor = event.image)
+                                ImageDto(title = event.title, image = event.image)
                             }
 
                             is FeedEvent.ItemClicked -> {
@@ -86,7 +84,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
             val title = when (key) {
                 is ImageDto -> ""
                 is IddPageDto -> stringResource(R.string.article)
-                is TitledPageDto -> key.titles.normalized
+                is TitledPageDto -> with(key.titles) { display ?: canonical }
             }
 
             val canGoBack = homeNavigator.canNavigateBack() || canPop

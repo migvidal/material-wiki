@@ -8,10 +8,12 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.modules.SerializersModule
 import kotlinx.serialization.modules.polymorphic
+import javax.inject.Singleton
 
 @Module
 @InstallIn(SingletonComponent::class)
 object JsonModule {
     @Provides
+    @Singleton
     fun providesJson() = Json { ignoreUnknownKeys = true }
 }

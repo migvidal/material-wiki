@@ -9,6 +9,7 @@ import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
 
 
 @Suppress("KotlinConstantConditions", "SimplifyBooleanWithConstants")
@@ -18,6 +19,7 @@ const val IS_MOCKED = BuildConfig.FLAVOR == "mocked"
 @InstallIn(SingletonComponent::class)
 object WikipediaApiModule {
     @Provides
+    @Singleton
     fun providesApiService(fakeApi: FakeWikipediaApi, networkApi: NetworkWikipediaApi) =
         if (IS_MOCKED) fakeApi else networkApi
 }
@@ -26,6 +28,7 @@ object WikipediaApiModule {
 @InstallIn(SingletonComponent::class)
 object MagnusToolsWikiCommonsApiModule {
     @Provides
+    @Singleton
     fun providesApiService(fakeApi: FakeMagnusToolsWikiCommonsApi, networkApi: NetworkMagnusToolsWikiCommonsApi) =
         if (IS_MOCKED) fakeApi else networkApi
 }

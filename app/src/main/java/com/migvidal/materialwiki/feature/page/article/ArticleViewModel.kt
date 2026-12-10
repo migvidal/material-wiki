@@ -2,12 +2,15 @@ package com.migvidal.materialwiki.feature.page.article
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.migvidal.materialwiki.core.network.ConnectionStatus
 import com.migvidal.materialwiki.core.network.NetworkManager
 import com.migvidal.materialwiki.core.network.api.core.ImageDescriptor
 import com.migvidal.materialwiki.core.ui.components.MostRead
 import com.migvidal.materialwiki.core.ui.model.IddPageDto
 import com.migvidal.materialwiki.core.ui.model.PageNavDto
 import com.migvidal.materialwiki.core.ui.model.TitledPageDto
+import com.migvidal.materialwiki.feature.feed.model.UiImage
+import com.migvidal.materialwiki.feature.feed.model.UiMostReadInfo
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -21,14 +24,17 @@ class ArticleViewModel @AssistedInject constructor(
     networkManager: NetworkManager,
     @Assisted private val pageNavDto: PageNavDto,
 ) : ViewModel() {
+
+    private val connectionStatus = networkManager.status
     val state = combine(
         flow = articleProvider.response,
-        flow2 = networkManager.isConnected,
-    ) { response, connected ->
+        flow2 = connectionStatus,
+    ) { response, conStatus ->
         val title = when (pageNavDto) {
             is IddPageDto -> "Article"
-            is TitledPageDto -> pageNavDto.titles.normalized
+            is TitledPageDto -> with(pageNavDto.titles) { display ?: canonical }
         }
+        val connected = conStatus == ConnectionStatus.GAINED
         ArticleState(
             connected = connected,
             title = title,
@@ -39,6 +45,7 @@ class ArticleViewModel @AssistedInject constructor(
     }
 
     fun fetch() {
+        if (connectionStatus.value != ConnectionStatus.GAINED) return
         viewModelScope.launch {
             when (pageNavDto) {
                 is IddPageDto -> articleProvider.fetchById(pageNavDto.pageId)
@@ -61,6 +68,6 @@ data class ArticleState(
     val connected: Boolean = true,
     val title: String = "Article",
     val response: ArticleResponse? = null,
-    val mainImage: ImageDescriptor? = null,
-    val mostReadInfo: MostRead? = null,
+    val mainImage: UiImage? = null,
+    val mostReadInfo: UiMostReadInfo? = null,
 )

@@ -33,6 +33,7 @@ import com.migvidal.materialwiki.core.ui.components.CustomText
 import com.migvidal.materialwiki.core.ui.components.MostReadInfo
 import com.migvidal.materialwiki.core.ui.components.parallax
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
+import com.migvidal.materialwiki.feature.feed.model.UiImage
 
 @Composable
 fun ArticleUi(
@@ -85,7 +86,7 @@ private fun ArticleBody(
             isLoading = status is RequestStatus.Loading,
             article = response?.data,
             mainImage = state.mainImage,
-            onImageClick = { eventSink(ArticleEvent.ImageClicked(it.url)) },
+            onImageClick = { eventSink(ArticleEvent.ImageClicked(it.fileLocalUri)) },
         )
     }
 }
@@ -95,8 +96,8 @@ private fun ArticleBody(
 private fun ImagesSection(
     isLoading: Boolean,
     article: Article?,
-    mainImage: ImageDescriptor?,
-    onImageClick: (ImageDescriptor) -> Unit,
+    mainImage: UiImage?,
+    onImageClick: (UiImage) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val scrollState = rememberScrollState()
@@ -120,7 +121,7 @@ private fun ImagesSection(
         ) {
             CustomAsyncImage(
                 modifier = Modifier.blur(radius = 20.dp),
-                urlOrNull = mainImage?.url,
+                uriOrNull = mainImage?.fileLocalUri,
                 isDataLoading = false,
             )
             CustomAsyncImage(
@@ -128,7 +129,7 @@ private fun ImagesSection(
                     .clickable {
                         mainImage?.let { onImageClick(it) }
                     },
-                urlOrNull = mainImage?.url,
+                uriOrNull = mainImage?.fileLocalUri,
                 isDataLoading = false,
                 contentScale = ContentScale.Fit,
             )
@@ -151,9 +152,9 @@ private fun ImagesSection(
             images?.forEach { img ->
                 CustomAsyncImage(
                     modifier = Modifier.clickable {
-                        onImageClick(img)
+                        //onImageClick(img)
                     },
-                    urlOrNull = img.url, isDataLoading = isLoading, aspectRatio = 1f,
+                    uriOrNull = img.fileLocalUri, isDataLoading = isLoading, aspectRatio = 1f,
                 )
             }
         }

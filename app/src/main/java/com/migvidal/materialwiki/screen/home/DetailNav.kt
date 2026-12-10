@@ -1,13 +1,11 @@
 package com.migvidal.materialwiki.screen.home
 
-import android.util.Log
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -63,11 +61,11 @@ fun DetailNav(
     val key = when (selectedItem) {
         is IddPageDto -> selectedItem.pageId.toString()
         is TitledPageDto -> selectedItem.titles.canonical
-        is ImageDto -> selectedItem.imageDescriptor.url
+        is ImageDto -> selectedItem.image.fileLocalUri
         null -> null
     }
     val destination = when (selectedItem) {
-        is ImageDto -> ImageDestination(url = selectedItem.imageDescriptor.url)
+        is ImageDto -> ImageDestination(url = selectedItem.image.fileLocalUri)
         is TitledPageDto -> PageDestination
         is IddPageDto -> PageDestination
         null -> NothingDestination
@@ -115,7 +113,7 @@ fun DetailNav(
         composable<ImageDestination> { backStackEntry ->
             val args = backStackEntry.toRoute<ImageDestination>()
             val mainImg = if (selectedItem is ImageDto) {
-                selectedItem.imageDescriptor
+                selectedItem.image
             } else {
                 articleState?.mainImage
             }
@@ -132,8 +130,8 @@ fun DetailNav(
             ) { event ->
                 when (event) {
                     is ImageDetailsEvent.ImageClicked -> {
-                        val route = with(event.imageDescriptor) {
-                            FullScreenImageDestination(url = url, width = width, height = height)
+                        val route = with(event.image) {
+                            FullScreenImageDestination(url = fileLocalUri, width = width, height = height)
                         }
                         navController.navigate(route)
                     }
@@ -166,7 +164,7 @@ fun DetailNav(
                             }
                         })
                     },
-                urlOrNull = args.url,
+                uriOrNull = args.url,
                 isDataLoading = false,
                 aspectRatio = args.width / args.height.toFloat(),
             )

@@ -24,6 +24,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.migvidal.materialwiki.R
+import com.migvidal.materialwiki.feature.feed.model.UiMostReadInfo
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
@@ -83,7 +84,7 @@ fun <T> LazyRowWithTextCard(
 
 
 @Composable
-fun MostReadInfo(mostRead: MostRead, isLoading: Boolean, modifier: Modifier = Modifier) {
+fun MostReadInfo(mostRead: UiMostReadInfo, isLoading: Boolean, modifier: Modifier = Modifier) {
     Row(modifier = modifier, verticalAlignment = Alignment.Bottom) {
         val rank = "#${mostRead.rank}"
         CustomText(

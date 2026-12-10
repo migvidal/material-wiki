@@ -17,6 +17,7 @@ import io.ktor.serialization.kotlinx.json.json
 import io.ktor.util.appendAll
 import kotlinx.serialization.json.Json
 import javax.inject.Named
+import javax.inject.Singleton
 
 const val WIKIPEDIA_CLIENT = "wikipedia"
 const val MAGNUS_TOOLS_WIKI_COMMONS_CLIENT = "magnusToolsWikiCommons"
@@ -28,6 +29,7 @@ val commonParameters = mapOf("action" to "query", "format" to "json", "formatver
 @InstallIn(SingletonComponent::class)
 object WikipediaHttpClientModule {
     @Provides
+    @Singleton
     @Named(WIKIPEDIA_CLIENT)
     fun provides(context: Context, json: Json): HttpClient {
         return createHttpClient(
@@ -46,6 +48,7 @@ object MagnusToolsWikiCommonsHttpClientModule {
     val parameters = mapOf("versions" to "1", "meta" to "1", "format" to "json")
 
     @Provides
+    @Singleton
     @Named(MAGNUS_TOOLS_WIKI_COMMONS_CLIENT)
     fun provides(context: Context, json: Json) = createHttpClient(
         json = json,
