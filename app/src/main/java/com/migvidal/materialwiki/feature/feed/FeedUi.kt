@@ -52,9 +52,12 @@ fun FeedUi(
         onRefresh = { eventSink(FeedEvent.Refresh) },
     ) {
         Column(modifier = modifier) {
-            when {
-                !state.connected -> Text(stringResource(R.string.no_internet))
-                status is RequestStatus.Failure -> Text(text = status.message)
+            Column{
+                when {
+                    !state.connected -> Text(text = stringResource(R.string.no_internet))
+                    status is RequestStatus.Failure -> Text(text = status.message)
+                }
+                Text(text = "Last update: ${ state.lastUpdatedAt }")
             }
             FeedBody(state = state, eventSink = eventSink)
         }
@@ -81,7 +84,7 @@ private fun FeedBody(
         item {
             val img = feed?.dayImage
             val isSelected =
-                selectedItem is ImageDto && selectedItem.image.fileLocalUri == img?.image?.fileLocalUri
+                selectedItem is ImageDto && selectedItem.image?.fileLocalUri == img?.image?.fileLocalUri
             ImageOfTheDay(
                 modifier = Modifier.then(cardPadding),
                 imageModel = img,
@@ -144,7 +147,10 @@ private fun FeedBody(
                 isSelected = { selectedItem is TitledPageDto && selectedItem.titles.canonical == it },
                 onItemClicked = { item ->
                     val event =
-                        FeedEvent.ItemClicked(titles = item.titles, mainImage = item.images.original)
+                        FeedEvent.ItemClicked(
+                            titles = item.titles,
+                            mainImage = item.images.original
+                        )
                     eventSink(event)
                 },
             )

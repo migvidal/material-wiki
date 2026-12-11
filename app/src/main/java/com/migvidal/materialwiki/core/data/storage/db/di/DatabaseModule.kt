@@ -49,5 +49,13 @@ object DatabaseModule {
 
     @Provides
     @Singleton
+    fun provideOnThisDayInfoDao(db: MaterialWikiDatabase) = db.onThisDayInfoDao()
+
+    @Provides
+    @Singleton
+    fun provideMostReadInfoDao(db: MaterialWikiDatabase) = db.mostReadInfoDao()
+
+    @Provides
+    @Singleton
     fun provideDbCallbacks(db: MaterialWikiDatabase) = DbCallbacks(db)
 }

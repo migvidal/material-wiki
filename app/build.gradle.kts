@@ -90,6 +90,7 @@ dependencies {
     implementation(libs.androidx.hilt.navigation.compose)
     implementation(libs.bundles.compose.adaptive)
     implementation(libs.room.runtime)
+    implementation(libs.preferences.datastore)
     ksp(libs.room.compiler)
 
 }

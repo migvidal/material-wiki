@@ -29,5 +29,5 @@ data class IddPageDto(
 
 data class ImageDto(
     val title: String,
-    val image: UiImage,
+    val image: UiImage?,
 ) : NavDto

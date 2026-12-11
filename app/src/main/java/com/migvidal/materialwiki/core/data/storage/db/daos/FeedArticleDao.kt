@@ -9,7 +9,6 @@ import androidx.room3.Relation
 import androidx.room3.Transaction
 import com.migvidal.materialwiki.core.data.storage.db.FeedArticleEntity
 import com.migvidal.materialwiki.core.data.storage.db.ImagesWrapperEntity
-import com.migvidal.materialwiki.core.data.storage.db.TextEntity
 import com.migvidal.materialwiki.core.data.storage.db.TitleEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
@@ -17,7 +16,7 @@ import kotlinx.datetime.LocalDate
 @Dao
 interface FeedArticleDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insert(vararg feedArticleDao: FeedArticleEntity): LongArray
+    suspend fun insert(vararg feedArticleEntity: FeedArticleEntity): LongArray
 
     @Query("DELETE FROM feed_article")
     suspend fun deleteAll()
@@ -36,11 +35,8 @@ data class FeedArticleTuple(
     @Relation(parentColumns = ["titlesId"], entityColumns = ["id"])
     val titles: TitleEntity,
 
-    @Relation(parentColumns = ["extractId"], entityColumns = ["id"])
-    val extract: TextEntity,
-
-    @Relation(parentColumns = ["imagesId"], entityColumns = ["id"])
-    val images: ImagesWrapperEntity,
+    @Relation(parentColumns = ["imagesWrapperId"], entityColumns = ["id"])
+    val images: ImagesWrapperEntity?,
 
     @Relation(parentColumns = ["mostReadId"], entityColumns = ["id"])
     val mostReadInfo: FeedArticleEntity.MostReadInfoEntity?,

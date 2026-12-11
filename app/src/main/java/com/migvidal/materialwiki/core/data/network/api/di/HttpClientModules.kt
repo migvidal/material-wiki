@@ -1,9 +1,9 @@
 package com.migvidal.materialwiki.core.data.network.api.di
 
 import android.content.Context
-import com.migvidal.materialwiki.core.USER_AGENT_KEY
+import com.migvidal.materialwiki.core.system.USER_AGENT_KEY
 import com.migvidal.materialwiki.core.di.ContextModule
-import com.migvidal.materialwiki.core.getUserAgent
+import com.migvidal.materialwiki.core.system.getUserAgent
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn

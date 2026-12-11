@@ -5,26 +5,39 @@ import com.migvidal.materialwiki.core.data.data_source.DayImageDataSource
 import com.migvidal.materialwiki.core.data.data_source.FeedArticleDataSource
 import com.migvidal.materialwiki.core.data.network.api.api_service.wikipedia.WikipediaApi
 import com.migvidal.materialwiki.core.data.data_source.ImageDataSource
+import com.migvidal.materialwiki.core.data.network.ConnectionStatus
+import com.migvidal.materialwiki.core.data.network.NetworkManager
+import com.migvidal.materialwiki.core.data.storage.datastore.DataStoreManager
 import com.migvidal.materialwiki.core.data.storage.db.DbCallbacks
+import com.migvidal.materialwiki.core.data.storage.db.daos.FeedArticleTuple
+import com.migvidal.materialwiki.core.data.storage.db.daos.ImagesWrapperTuple
+import com.migvidal.materialwiki.core.system.SystemDateProvider
 import com.migvidal.materialwiki.core.ui.model.DataResponse
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
 import com.migvidal.materialwiki.core.ui.model.Selectable
 import com.migvidal.materialwiki.feature.feed.model.ApiFeed
 import com.migvidal.materialwiki.feature.feed.model.UiFeed
+import com.migvidal.materialwiki.feature.feed.model.UiFeedArticle
+import com.migvidal.materialwiki.feature.feed.model.UiText
 import com.migvidal.materialwiki.feature.feed.model.toUiModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.todayIn
+import java.net.URI
 import java.time.Instant
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.time.Clock
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @Singleton
 class FeedProvider @Inject constructor(
     private val api: WikipediaApi,
@@ -32,24 +45,46 @@ class FeedProvider @Inject constructor(
     private val articleDataSource: FeedArticleDataSource,
     private val dayImageDataSource: DayImageDataSource,
     private val dbCallbacks: DbCallbacks,
+    private val dataStoreManager: DataStoreManager,
+    private val systemDateProvider: SystemDateProvider,
+    networkManager: NetworkManager,
 ) {
+
+    private val scope = CoroutineScope(Dispatchers.IO)
     private val imagesDirUri = imageDataSource.imagesDirUri
-    private val date: LocalDate
-        get() = Clock.System.todayIn(TimeZone.currentSystemDefault())
+    val connectionStatus = networkManager.status
+    val isConnected = connectionStatus.value == ConnectionStatus.GAINED
+
+    val systemDate = systemDateProvider.systemDate
+
+    val latestDate = combine(
+        flow = connectionStatus,
+        flow2 = dataStoreManager.latestDate,
+    ) { status, savedDate ->
+        if (status == ConnectionStatus.GAINED || savedDate == null) {
+            systemDate
+        } else {
+            savedDate
+        }
+    }.stateIn(scope = scope, started = SharingStarted.Eagerly, initialValue = systemDate)
 
     private val _status = MutableStateFlow<RequestStatus>(RequestStatus.Success)
-    private val todayDayImageFlow = dayImageDataSource.getDayImageFlow(date)
-    private val todayArticlesFlow = articleDataSource.getArticlesFlow(date)
-    private val todayAllImages = imageDataSource.getImageWrappers(date)
+    private val todayDayImageFlow =
+        latestDate.flatMapLatest { dayImageDataSource.getDayImageFlow(it) }
+    private val todayArticlesFlow =
+        latestDate.flatMapLatest { articleDataSource.getArticlesFlow(it) }
+    private val todayAllImages =
+        latestDate.flatMapLatest { imageDataSource.getImageWrappers(it) }
 
     val response = combine(
         flow = _status,
         flow2 = todayArticlesFlow,
         flow3 = todayDayImageFlow,
         flow4 = todayAllImages,
-    ) { status, articles, dayImage, allImages ->
+        flow5 = latestDate,
+    ) { status, articles, dayImage, allImages, date ->
         val uiArticles = articles.mapNotNull { articleTuple ->
-            val imagesId = articleTuple.article.imagesId
+            val imagesId = articleTuple.article.imagesWrapperId
             val imagesTuple = allImages.find { it.images.id == imagesId } ?: return@mapNotNull null
             articleTuple.toUiModel(articleImages = imagesTuple, imagesDirUri = imagesDirUri)
         }
@@ -68,10 +103,10 @@ class FeedProvider @Inject constructor(
     suspend fun fetchFeed() {
         _status.update { RequestStatus.Loading }
         runCatching {
-            api.getFeed(date)
+            api.getFeed(latestDate.value)
         }.onSuccess { data ->
             clearCache()
-            runCatching { cacheFeed(apiFeed = data, date = date) }
+            runCatching { cacheFeed(apiFeed = data, date = latestDate.value) }
                 .onSuccess {
                     _status.update { RequestStatus.Success }
                 }
@@ -94,10 +129,19 @@ class FeedProvider @Inject constructor(
     }
 
     private suspend fun cacheFeed(apiFeed: ApiFeed, date: LocalDate) {
-        articleDataSource.cacheArticle(article = apiFeed.featuredArticle, date = date)
+        articleDataSource.cacheFeaturedArticles(date = date, apiFeed.featuredArticle)
+        articleDataSource.cacheOnThisDay(date = date, *apiFeed.onThisDay.toTypedArray())
+        val mostReadArticles = apiFeed.mostread?.articles.orEmpty()
+        articleDataSource.cacheMostRead(date = date, *mostReadArticles.toTypedArray())
         dayImageDataSource.cacheDayImage(image = apiFeed.image, date = date)
+
     }
 
+    suspend fun initializeDate() {
+        if (isConnected) {
+            dataStoreManager.updateDate(systemDate)
+        }
+    }
 
     fun selectItem(item: Selectable?) = _selectedItem.update { item }
 }

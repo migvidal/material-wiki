@@ -26,10 +26,14 @@ data class UiMostReadInfo(
 )
 
 data class UiOnThisDayInfo(
-    val latitude: Double,
-    val longitude: Double,
+    val coordinates: UiCoordinates?,
     val onThisDayText: String,
     val onThisDayYear: Int,
+)
+
+data class UiCoordinates(
+    val latitude: Double,
+    val longitude: Double,
 )
 
 data class UiFeedArticle(
@@ -46,7 +50,7 @@ data class UiFeedArticle(
 data class UiDayImage(
     val date: LocalDate,
     val title: String,
-    val image: UiImage,
+    val image: UiImage?,
     val filePage: String?,
     val artist: UiText,
     val credit: UiText,

@@ -20,12 +20,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import coil3.compose.AsyncImage
-import coil3.network.NetworkHeaders
-import coil3.network.httpHeaders
 import coil3.request.ImageRequest
 import com.migvidal.materialwiki.R
-import com.migvidal.materialwiki.core.USER_AGENT_KEY
-import com.migvidal.materialwiki.core.getUserAgent
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
 
 object CustomAsyncImageDefaults {

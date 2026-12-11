@@ -41,13 +41,19 @@ class ImageDataSource @Inject constructor(
         date: LocalDate,
         original: ImageDescriptor,
         thumbnail: ImageDescriptor? = null,
-    ): ImagesWrapperEntity {
+    ): ImagesWrapperEntity? {
         val entity = if (thumbnail == null) {
-            val originalEntity = cacheImages(date = date, original).first()
+            val originalEntity = cacheImages(date = date, original).firstOrNull() ?: return null
             ImagesWrapperEntity(originalId = originalEntity.id, thumbnailId = null, date = date)
         } else {
-            val (originalEntity, thumbEntity) = cacheImages(date = date, original, thumbnail)
-            ImagesWrapperEntity(originalId = originalEntity.id, thumbnailId = thumbEntity.id, date = date)
+            val entities = cacheImages(date = date, original, thumbnail)
+            val originalEntity = entities.firstOrNull() ?: return null
+            val thumbEntity = entities.lastOrNull()
+            ImagesWrapperEntity(
+                originalId = originalEntity.id,
+                thumbnailId = thumbEntity?.id,
+                date = date,
+            )
         }
         imagesWrapperDao.insert(entity)
         return entity

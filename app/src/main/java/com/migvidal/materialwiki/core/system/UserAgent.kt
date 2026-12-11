@@ -1,4 +1,4 @@
-package com.migvidal.materialwiki.core
+package com.migvidal.materialwiki.core.system
 
 import android.content.Context
 import android.os.Build

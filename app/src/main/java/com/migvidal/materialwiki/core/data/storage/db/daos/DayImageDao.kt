@@ -33,7 +33,7 @@ data class DayImageTuple(
     val dayImage: DayImageEntity,
 
     @Relation(parentColumns = ["imageId"], entityColumns = ["id"])
-    val image: ImageEntity,
+    val image: ImageEntity?,
 
     @Relation(parentColumns = ["artistId"], entityColumns = ["id"])
     val artist: TextEntity,

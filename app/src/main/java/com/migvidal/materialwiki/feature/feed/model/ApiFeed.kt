@@ -62,11 +62,11 @@ data class ApiFeed(
     @Serializable
     data class OnThisDay(
         val text: String,
-        val pages: List<OnThisDayPage>,
+        @SerialName("pages") val articles: List<OnThisDayArticle>,
         val year: Int,
     ) {
         @Serializable
-        data class OnThisDayPage(
+        data class OnThisDayArticle(
             override val title: String,
             override val pageid: Int? = null,
             override val titles: Titles,

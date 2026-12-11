@@ -61,11 +61,19 @@ fun DetailNav(
     val key = when (selectedItem) {
         is IddPageDto -> selectedItem.pageId.toString()
         is TitledPageDto -> selectedItem.titles.canonical
-        is ImageDto -> selectedItem.image.fileLocalUri
+        is ImageDto -> selectedItem.image?.fileLocalUri
         null -> null
     }
     val destination = when (selectedItem) {
-        is ImageDto -> ImageDestination(url = selectedItem.image.fileLocalUri)
+        is ImageDto -> {
+            val img = selectedItem.image
+            if (img == null) {
+                NothingDestination
+            } else {
+                ImageDestination(img.fileLocalUri)
+            }
+        }
+
         is TitledPageDto -> PageDestination
         is IddPageDto -> PageDestination
         null -> NothingDestination
@@ -122,7 +130,8 @@ fun DetailNav(
                 hiltViewModel<ImageDetailsViewModel, ImageDetailsViewModel.Factory>(key = args.url) {
                     it.create(url = args.url, mainImg = mainImg)
                 }
-            val state = viewModel.state.collectAsStateWithLifecycle(initialValue = ImageDetailState()).value
+            val state =
+                viewModel.state.collectAsStateWithLifecycle(initialValue = ImageDetailState()).value
 
             ImageDetailsUi(
                 state = state,
@@ -131,7 +140,11 @@ fun DetailNav(
                 when (event) {
                     is ImageDetailsEvent.ImageClicked -> {
                         val route = with(event.image) {
-                            FullScreenImageDestination(url = fileLocalUri, width = width, height = height)
+                            FullScreenImageDestination(
+                                url = fileLocalUri,
+                                width = width,
+                                height = height
+                            )
                         }
                         navController.navigate(route)
                     }

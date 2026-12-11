@@ -1,6 +1,6 @@
 package com.migvidal.materialwiki.core.data.network.api.di
 
-import com.migvidal.materialwiki.BuildConfig
+import com.migvidal.materialwiki.core.system.IS_MOCKED
 import com.migvidal.materialwiki.core.data.network.api.api_service.magnus_tools_wiki_commons.FakeMagnusToolsWikiCommonsApi
 import com.migvidal.materialwiki.core.data.network.api.api_service.magnus_tools_wiki_commons.NetworkMagnusToolsWikiCommonsApi
 import com.migvidal.materialwiki.core.data.network.api.api_service.wikipedia.FakeWikipediaApi
@@ -11,9 +11,6 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import javax.inject.Singleton
 
-
-@Suppress("KotlinConstantConditions", "SimplifyBooleanWithConstants")
-const val IS_MOCKED = BuildConfig.FLAVOR == "mocked"
 
 @Module
 @InstallIn(SingletonComponent::class)

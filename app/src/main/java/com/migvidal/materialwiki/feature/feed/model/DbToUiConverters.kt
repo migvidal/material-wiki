@@ -34,7 +34,7 @@ fun ImagesWrapperTuple.toUiModel(imagesDirUri: URI) = UiImages(
 fun DayImageTuple.toUiModel(imagesDirUri: URI) = UiDayImage(
     date = dayImage.date,
     title = dayImage.title,
-    image = image.toUiModel(imagesDirUri),
+    image = image?.toUiModel(imagesDirUri),
     filePage = dayImage.filePage,
     artist = artist.toUiModel(),
     credit = credit.toUiModel(),
@@ -46,19 +46,26 @@ fun FeedArticleEntity.MostReadInfoEntity.toUiModel() = UiMostReadInfo(
     rank = rank,
 )
 
-fun FeedArticleEntity.OnThisDayInfoEntity.toUiModel() = UiOnThisDayInfo(
-    latitude = latitude,
-    longitude = longitude,
-    onThisDayText = onThisDayText,
-    onThisDayYear = onThisDayYear,
-)
+fun FeedArticleEntity.OnThisDayInfoEntity.toUiModel(): UiOnThisDayInfo {
+    val coordinates = run {
+        UiCoordinates(
+            latitude = latitude ?: return@run null,
+            longitude = longitude ?: return@run null,
+        )
+    }
+    return UiOnThisDayInfo(
+        coordinates = coordinates,
+        onThisDayText = onThisDayText,
+        onThisDayYear = onThisDayYear,
+    )
+}
 
 fun FeedArticleTuple.toUiModel(articleImages: ImagesWrapperTuple, imagesDirUri: URI) = UiFeedArticle(
     date = article.date,
     titles = titles.toUiModel(),
     images = articleImages.toUiModel(imagesDirUri),
     description = article.description,
-    extract = extract.toUiModel(),
+    extract = UiText(text = article.extract, html = null),
     isFeatured = article.isFeatured,
     mostReadInfo = mostReadInfo?.toUiModel(),
     onThisDayInfo = onThisDayInfo?.toUiModel(),

@@ -63,14 +63,9 @@ data class TitleEntity(
             childColumns = ["titlesId"],
         ),
         ForeignKey(
-            entity = TextEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["extractId"],
-        ),
-        ForeignKey(
             entity = ImagesWrapperEntity::class,
             parentColumns = ["id"],
-            childColumns = ["imagesId"],
+            childColumns = ["imagesWrapperId"],
         ),
         ForeignKey(
             entity = FeedArticleEntity.MostReadInfoEntity::class,
@@ -87,8 +82,8 @@ data class TitleEntity(
 data class FeedArticleEntity(
     @PrimaryKey val title: String,
     val titlesId: Uuid,
-    val extractId: Uuid,
-    val imagesId: Uuid,
+    val extract: String,
+    val imagesWrapperId: Uuid?,
     val isFeatured: Boolean,
     val description: String?,
     val mostReadId: Uuid?,
@@ -105,8 +100,8 @@ data class FeedArticleEntity(
     @Entity(tableName = "on_this_day_info")
     data class OnThisDayInfoEntity(
         @PrimaryKey val id: Uuid = Uuid.random(),
-        val latitude: Double,
-        val longitude: Double,
+        val latitude: Double?,
+        val longitude: Double?,
         val onThisDayText: String,
         val onThisDayYear: Int,
     )
@@ -140,7 +135,7 @@ data class FeedArticleEntity(
 )
 data class DayImageEntity(
     @PrimaryKey val title: String,
-    val imageId: Uuid,
+    val imageId: Uuid?,
     val filePage: String?,
     val artistId: Uuid,
     val creditId: Uuid,

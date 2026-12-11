@@ -21,7 +21,7 @@ class DayImageDataSource @Inject constructor(
         val img = image.image.toDescriptor() ?: return null
         val description = image.description?.let { textDataSource.cacheTexts(it) }?.first()
         val entity = image.toDbEntity(
-            image = imageDataSource.cacheImages(date = date, img).first(),
+            image = imageDataSource.cacheImages(date = date, img).firstOrNull(),
             artist = textDataSource.cacheTexts(image.artist).first(),
             credit = textDataSource.cacheTexts(image.credit).first(),
             description = description,

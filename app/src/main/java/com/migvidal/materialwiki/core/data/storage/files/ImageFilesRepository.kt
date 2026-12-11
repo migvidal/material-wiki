@@ -1,6 +1,9 @@
 package com.migvidal.materialwiki.core.data.storage.files
 
 import android.content.Context
+import android.util.Log
+import com.migvidal.materialwiki.core.system.USER_AGENT_KEY
+import com.migvidal.materialwiki.core.system.getUserAgent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -15,7 +18,7 @@ import kotlin.uuid.Uuid
 private const val IMAGES_DIR = "cached_images"
 
 @Singleton
-class ImageFilesRepository @Inject constructor(context: Context) {
+class ImageFilesRepository @Inject constructor(private val context: Context) {
     private val imagesDir = File(context.filesDir, IMAGES_DIR)
 
     val imagesDirUri: URI = imagesDir.toURI()
@@ -25,13 +28,21 @@ class ImageFilesRepository @Inject constructor(context: Context) {
         val url = URL(webUrl)
         val fileNameOrNull = withContext(Dispatchers.IO) {
             imagesDir.mkdirs()
-            val webChannel = Channels.newChannel(url.openStream())
-            val fileName = Uuid.random().toString()
-            val file = File(imagesDir, fileName)
-            val byteCount = FileOutputStream(file).use {
-                it.channel.transferFrom(webChannel, 0, Long.MAX_VALUE)
+            try {
+                val connection = url.openConnection().also {
+                    it.setRequestProperty(USER_AGENT_KEY, getUserAgent(context))
+                }
+                val webChannel = Channels.newChannel(connection.getInputStream())
+                val fileName = Uuid.random().toString()
+                val file = File(imagesDir, fileName)
+                val byteCount = FileOutputStream(file).use {
+                    it.channel.transferFrom(webChannel, 0, Long.MAX_VALUE)
+                }
+                if (byteCount == 0L) null else fileName
+            } catch (e: Exception) {
+                Log.e("ImageFilesRepository", "Error saving file", e)
+                null
             }
-            if (byteCount == 0L) null else fileName
         }
         return fileNameOrNull
     }
