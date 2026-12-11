@@ -1,12 +1,12 @@
 package com.migvidal.materialwiki.feature.feed.model
 
-import com.migvidal.materialwiki.core.storage.db.FeedArticleEntity
-import com.migvidal.materialwiki.core.storage.db.ImageEntity
-import com.migvidal.materialwiki.core.storage.db.TextEntity
-import com.migvidal.materialwiki.core.storage.db.TitleEntity
-import com.migvidal.materialwiki.core.storage.db.daos.DayImageTuple
-import com.migvidal.materialwiki.core.storage.db.daos.FeedArticleTuple
-import com.migvidal.materialwiki.core.storage.db.daos.ImagesWrapperTuple
+import com.migvidal.materialwiki.core.data.storage.db.FeedArticleEntity
+import com.migvidal.materialwiki.core.data.storage.db.ImageEntity
+import com.migvidal.materialwiki.core.data.storage.db.TextEntity
+import com.migvidal.materialwiki.core.data.storage.db.TitleEntity
+import com.migvidal.materialwiki.core.data.storage.db.daos.DayImageTuple
+import com.migvidal.materialwiki.core.data.storage.db.daos.FeedArticleTuple
+import com.migvidal.materialwiki.core.data.storage.db.daos.ImagesWrapperTuple
 import java.net.URI
 
 

@@ -1,12 +1,12 @@
 package com.migvidal.materialwiki.feature.feed.model
 
-import com.migvidal.materialwiki.core.network.api.core.ImageDescriptor
-import com.migvidal.materialwiki.core.storage.db.DayImageEntity
-import com.migvidal.materialwiki.core.storage.db.FeedArticleEntity
-import com.migvidal.materialwiki.core.storage.db.ImageEntity
-import com.migvidal.materialwiki.core.storage.db.ImagesWrapperEntity
-import com.migvidal.materialwiki.core.storage.db.TextEntity
-import com.migvidal.materialwiki.core.storage.db.TitleEntity
+import com.migvidal.materialwiki.core.data.network.api.api_service.core.ImageDescriptor
+import com.migvidal.materialwiki.core.data.storage.db.DayImageEntity
+import com.migvidal.materialwiki.core.data.storage.db.FeedArticleEntity
+import com.migvidal.materialwiki.core.data.storage.db.ImageEntity
+import com.migvidal.materialwiki.core.data.storage.db.ImagesWrapperEntity
+import com.migvidal.materialwiki.core.data.storage.db.TextEntity
+import com.migvidal.materialwiki.core.data.storage.db.TitleEntity
 import kotlinx.datetime.LocalDate
 
 fun ApiFeedArticle.toDbEntity(
@@ -33,10 +33,11 @@ fun ApiFeed.ImageOfTheDay.TextWrapper.toDbEntity() = TextEntity(text = text, htm
 
 fun Titles.toDbEntity() = TitleEntity(canonical = canonical, display = normalized)
 
-fun ImageDescriptor.toDbEntity(savedFileName: String) = ImageEntity(
+fun ImageDescriptor.toDbEntity(savedFileName: String, date: LocalDate) = ImageEntity(
     fileName = savedFileName,
     width = width,
     height = height,
+    date = date,
 )
 
 fun ApiFeed.ImageOfTheDay.toDbEntity(

@@ -1,8 +1,5 @@
 package com.migvidal.materialwiki.feature.feed
 
-import com.migvidal.materialwiki.core.network.api.core.ImageDescriptor
-import com.migvidal.materialwiki.core.ui.components.MostRead
-import com.migvidal.materialwiki.feature.feed.model.Titles
 import com.migvidal.materialwiki.feature.feed.model.UiImage
 import com.migvidal.materialwiki.feature.feed.model.UiMostReadInfo
 import com.migvidal.materialwiki.feature.feed.model.UiTitles
