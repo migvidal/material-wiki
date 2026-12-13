@@ -3,7 +3,8 @@ package com.migvidal.materialwiki.core.data.network.api.api_service.wikipedia
 import androidx.compose.ui.text.intl.Locale
 import com.migvidal.materialwiki.core.data.network.api.di.WIKIPEDIA_CLIENT
 import com.migvidal.materialwiki.feature.feed.model.ApiFeed
-import com.migvidal.materialwiki.feature.article.ApiPage
+import com.migvidal.materialwiki.feature.article.ApiArticleResponse
+import com.migvidal.materialwiki.feature.article.ApiImagePageResponse
 import com.migvidal.materialwiki.feature.search.SearchModel
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
@@ -18,23 +19,35 @@ import javax.inject.Named
 class NetworkWikipediaApi @Inject constructor(@Named(WIKIPEDIA_CLIENT) private val httpClient: HttpClient) :
     WikipediaApi {
 
-    override suspend fun getPageByTitle(title: String): ApiPage {
+    override suspend fun getArticlePageByTitle(title: String): ApiArticleResponse {
         return httpClient.get("") {
             url {
                 parameters.apply {
                     appendArticleParams()
+                    appendTitlesParam(title)
                     append(name = "titles", value = title)
                 }
             }
         }.body()
     }
 
-    override suspend fun getPageById(pageId: Int): ApiPage {
+    override suspend fun getArticlePageById(pageId: Int): ApiArticleResponse {
         return httpClient.get("") {
             url {
                 parameters.apply {
                     appendArticleParams()
                     append(name = "pageids", value = pageId.toString())
+                }
+            }
+        }.body()
+    }
+
+    override suspend fun getImagePageByTitle(title: String): ApiImagePageResponse {
+        return httpClient.get("") {
+            url {
+                parameters.apply {
+                    appendArticleParams()
+                    appendTitlesParam(title)
                 }
             }
         }.body()
@@ -76,6 +89,10 @@ private fun StringValuesBuilder.appendArticleParams() {
     append(name = "prop", value = "info|pageprops|images|imageinfo")
     append(name = "inprop", value = "url")
     append(name = "iiprop", value = "url|size")
+}
+
+private fun StringValuesBuilder.appendTitlesParam(title: String) {
+    append(name = "titles", value = title)
 }
 
 private fun Int.paddedLeading(): String {

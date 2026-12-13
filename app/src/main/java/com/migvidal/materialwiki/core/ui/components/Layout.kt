@@ -16,18 +16,51 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.migvidal.materialwiki.R
+import com.migvidal.materialwiki.core.data.network.ConnectionStatus
+import com.migvidal.materialwiki.core.ui.model.RequestStatus
+import com.migvidal.materialwiki.core.ui.model.RequestStatus.Failure.FailureKind.WhileCaching
+import com.migvidal.materialwiki.core.ui.model.RequestStatus.Failure.FailureKind.WhileFetching
 import com.migvidal.materialwiki.feature.feed.model.UiMostReadInfo
 import kotlinx.coroutines.launch
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
+
+@Composable
+fun LoadingDataScaffold(
+    connectionStatus: ConnectionStatus,
+    requestStatus: RequestStatus,
+    onRefresh: () -> Unit,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    PullToRefreshBox(
+        modifier = modifier,
+        isRefreshing = requestStatus is RequestStatus.Loading,
+        onRefresh = onRefresh,
+    ) {
+        Column {
+            val connected = connectionStatus == ConnectionStatus.GAINED
+            when {
+                !connected -> Text(text = stringResource(R.string.no_internet))
+                requestStatus is RequestStatus.Failure -> when(requestStatus.kind) {
+                    WhileFetching -> Text(text = "Error fetching data")
+                    WhileCaching -> Text(text = "Error caching data")
+                }
+            }
+            content()
+        }
+    }
+}
 
 @Composable
 fun <T> LazyRowWithTextCard(
@@ -112,4 +145,4 @@ fun MostReadInfo(mostRead: UiMostReadInfo, isLoading: Boolean, modifier: Modifie
 
 @Serializable
 @Parcelize
-data class MostRead(val rank: Int, val views: Int): Parcelable
+data class MostRead(val rank: Int, val views: Int) : Parcelable

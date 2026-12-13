@@ -1,10 +1,7 @@
-package com.migvidal.materialwiki.core.data.data_source
+package com.migvidal.materialwiki.feature.feed
 
-import com.migvidal.materialwiki.core.data.storage.db.FeedArticleEntity
 import com.migvidal.materialwiki.core.data.storage.db.FeedArticleEntity.MostReadInfoEntity
-import com.migvidal.materialwiki.core.data.storage.db.FeedArticleEntity.OnThisDayInfoEntity
 import com.migvidal.materialwiki.core.data.storage.db.daos.MostReadInfoDao
-import com.migvidal.materialwiki.core.data.storage.db.daos.OnThisDayInfoDao
 import javax.inject.Inject
 import javax.inject.Singleton
 

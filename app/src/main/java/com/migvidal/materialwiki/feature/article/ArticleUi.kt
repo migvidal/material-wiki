@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -23,12 +21,11 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.migvidal.materialwiki.R
 import com.migvidal.materialwiki.core.ui.components.CustomAsyncImage
 import com.migvidal.materialwiki.core.ui.components.CustomText
+import com.migvidal.materialwiki.core.ui.components.LoadingDataScaffold
 import com.migvidal.materialwiki.core.ui.components.MostReadInfo
 import com.migvidal.materialwiki.core.ui.components.parallax
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
@@ -40,20 +37,13 @@ fun ArticleUi(
     modifier: Modifier = Modifier,
     eventSink: (ArticleEvent) -> Unit,
 ) {
-    val status = state.response?.status
-    PullToRefreshBox(
+    LoadingDataScaffold(
         modifier = modifier,
-        isRefreshing = status is RequestStatus.Loading,
+        connectionStatus = state.connectionStatus,
+        requestStatus = state.requestStatus,
         onRefresh = { eventSink(ArticleEvent.Refresh) },
     ) {
-        Column {
-            val connected = state.connected
-            when {
-                !connected -> Text(text = stringResource(R.string.no_internet))
-                status is RequestStatus.Failure -> Text(text = status.message)
-            }
-            ArticleBody(state = state, eventSink = eventSink)
-        }
+        ArticleBody(state = state, eventSink = eventSink)
     }
 }
 
@@ -64,13 +54,12 @@ private fun ArticleBody(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier) {
-        val response = state.response
+        val article = state.data
 
         state.mostReadInfo?.let {
             MostReadInfo(mostRead = it, isLoading = false)
         }
 
-        val article = response?.data
         val summary = article?.summary
 
         CustomText(
@@ -79,11 +68,11 @@ private fun ArticleBody(
             fontWeight = FontWeight.Bold,
         )
 
-        val status = response?.status
+        val status = state.requestStatus
 
         ImagesSection(
             isLoading = status is RequestStatus.Loading,
-            article = response?.data,
+            article = article,
             mainImage = state.mainImage,
             onImageClick = { eventSink(ArticleEvent.ImageClicked(it.fileLocalUri)) },
         )

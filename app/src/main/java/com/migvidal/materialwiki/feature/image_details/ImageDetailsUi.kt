@@ -191,7 +191,7 @@ private fun Image(
 }
 
 private fun LazyListScope.fileInfo(
-    file: MagnusToolsImageDetailsModel.Response.File?,
+    file: ApiMagnusToolsImageDetailsModel.ApiResponse.ApiFile?,
     isLoading: Boolean,
 ) {
     item {

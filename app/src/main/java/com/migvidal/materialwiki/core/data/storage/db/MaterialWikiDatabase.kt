@@ -4,6 +4,7 @@ import androidx.room3.ColumnTypeConverters
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import com.migvidal.materialwiki.core.data.storage.db.daos.DayImageDao
+import com.migvidal.materialwiki.core.data.storage.db.daos.ExtendedArticleDao
 import com.migvidal.materialwiki.core.data.storage.db.daos.FeedArticleDao
 import com.migvidal.materialwiki.core.data.storage.db.daos.ImageDao
 import com.migvidal.materialwiki.core.data.storage.db.daos.ImagesWrapperDao
@@ -24,6 +25,7 @@ import javax.inject.Singleton
         FeedArticleEntity.OnThisDayInfoEntity::class,
         FeedArticleEntity.MostReadInfoEntity::class,
         DayImageEntity::class,
+        ExtendedArticleEntity::class,
     ],
     //exportSchema = true,
 )
@@ -37,6 +39,7 @@ abstract class MaterialWikiDatabase : RoomDatabase() {
     abstract fun imageWrapperDao(): ImagesWrapperDao
     abstract fun textDao(): TextDao
     abstract fun titleDao(): TitleDao
+    abstract fun extendedArticleDao(): ExtendedArticleDao
 }
 
 @Singleton

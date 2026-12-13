@@ -22,10 +22,14 @@ import androidx.compose.ui.res.painterResource
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.migvidal.materialwiki.R
-import com.migvidal.materialwiki.core.ui.model.RequestStatus
+import com.migvidal.materialwiki.core.ui.components.CustomAsyncImageStatus.*
 
 object CustomAsyncImageDefaults {
     const val DEFAULT_ASPECT_RATIO = 3 / 2f
+}
+
+private enum class CustomAsyncImageStatus {
+    Loading, Loaded, Failure
 }
 
 @Composable
@@ -36,32 +40,22 @@ fun CustomAsyncImage(
     aspectRatio: Float = CustomAsyncImageDefaults.DEFAULT_ASPECT_RATIO,
     contentScale: ContentScale = ContentScale.Crop,
 ) {
-    var imageStatus by remember { mutableStateOf<RequestStatus>(RequestStatus.Loading) }
+    var imageStatus by remember { mutableStateOf<CustomAsyncImageStatus>(CustomAsyncImageStatus.Loading) }
     val boxModifier = if (uriOrNull == null && isDataLoading) {
         Modifier
             .aspectRatio(aspectRatio)
             .shimmer()
     } else {
         when (imageStatus) {
-            is RequestStatus.Failure -> {
-                Modifier
-            }
-
-            RequestStatus.Success -> {
-                Modifier.aspectRatio(aspectRatio)
-            }
-
-            RequestStatus.Loading -> {
-                Modifier
-                    .aspectRatio(aspectRatio)
-                    .shimmer()
-            }
+            Loading -> Modifier.aspectRatio(aspectRatio).shimmer()
+            Loaded -> Modifier.aspectRatio(aspectRatio)
+            Failure -> Modifier
         }
     }
 
     val context = LocalContext.current
 
-    val isVisible = imageStatus !is RequestStatus.Failure && uriOrNull != null
+    val isVisible = imageStatus == Failure && uriOrNull != null
 
     Box(
         modifier = modifier
@@ -78,12 +72,12 @@ fun CustomAsyncImage(
                 model = request,
                 contentScale = contentScale,
                 contentDescription = null,
-                onLoading = { imageStatus = RequestStatus.Loading },
-                onSuccess = { imageStatus = RequestStatus.Success },
+                onLoading = { imageStatus = Loading },
+                onSuccess = { imageStatus = Loaded },
                 onError = {
                     val t = it.result.throwable
                     Log.e("Image", "Req: ${it.result.request.data}", t)
-                    imageStatus = RequestStatus.Failure()
+                    imageStatus = Failure
                 },
             )
         } else {

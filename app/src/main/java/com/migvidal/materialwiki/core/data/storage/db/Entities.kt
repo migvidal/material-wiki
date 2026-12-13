@@ -30,16 +30,25 @@ data class ImagesWrapperEntity(
     val originalId: Uuid,
     val thumbnailId: Uuid? = null,
     override val date: LocalDate?,
-): Dated
+) : Dated
 
-@Entity(tableName = "image")
+@Entity(
+    tableName = "image", foreignKeys = [
+        ForeignKey(
+            entity = ExtendedArticleEntity::class,
+            parentColumns = ["title"],
+            childColumns = ["ownerArticleTitle"],
+        )
+    ]
+)
 data class ImageEntity(
     @PrimaryKey val id: Uuid = Uuid.random(),
     val fileName: String,
     val width: Int,
     val height: Int,
+    val ownerArticleTitle: String?,
     override val date: LocalDate?,
-):Dated
+) : Dated
 
 @Entity(tableName = "text")
 data class TextEntity(
@@ -142,4 +151,12 @@ data class DayImageEntity(
     val descriptionId: Uuid?,
     override val date: LocalDate,
 ) : Dated
+
+@Entity(tableName = "extended_article")
+data class ExtendedArticleEntity(
+    @PrimaryKey val title: String,
+    val description: String?,
+    val wikiBaseItem: String?,
+    val canonicalUrl: String?,
+)
 

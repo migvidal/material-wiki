@@ -5,7 +5,8 @@ import android.content.res.Resources
 import com.migvidal.materialwiki.R
 import com.migvidal.materialwiki.core.data.network.api.api_service.core.FAKE_DELAY
 import com.migvidal.materialwiki.feature.feed.model.ApiFeed
-import com.migvidal.materialwiki.feature.article.ApiPage
+import com.migvidal.materialwiki.feature.article.ApiArticleResponse
+import com.migvidal.materialwiki.feature.article.ApiImagePageResponse
 import com.migvidal.materialwiki.feature.search.SearchModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.delay
@@ -20,16 +21,22 @@ class FakeWikipediaApi @Inject constructor(@param:ApplicationContext private val
     WikipediaApi {
     private val resources: Resources = context.resources
 
-    override suspend fun getPageByTitle(title: String): ApiPage {
+    override suspend fun getArticlePageByTitle(title: String): ApiArticleResponse {
         val inputStream = resources.openRawResource(R.raw.article)
         delay(FAKE_DELAY)
-        return json.decodeFromStream<ApiPage>(inputStream)
+        return json.decodeFromStream<ApiArticleResponse>(inputStream)
     }
 
-    override suspend fun getPageById(pageId: Int): ApiPage {
+    override suspend fun getImagePageByTitle(title: String): ApiImagePageResponse {
+        val inputStream = resources.openRawResource(R.raw.article_image)
+        delay(FAKE_DELAY)
+        return json.decodeFromStream<ApiImagePageResponse>(inputStream)
+    }
+
+    override suspend fun getArticlePageById(pageId: Int): ApiArticleResponse {
         val inputStream = resources.openRawResource(R.raw.article)
         delay(FAKE_DELAY)
-        return json.decodeFromStream<ApiPage>(inputStream)
+        return json.decodeFromStream<ApiArticleResponse>(inputStream)
     }
 
     override suspend fun getSearch(term: String): SearchModel {

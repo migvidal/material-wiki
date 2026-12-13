@@ -1,6 +1,5 @@
-package com.migvidal.materialwiki.core.data.data_source
+package com.migvidal.materialwiki.feature.feed
 
-import com.migvidal.materialwiki.core.data.storage.db.FeedArticleEntity
 import com.migvidal.materialwiki.core.data.storage.db.FeedArticleEntity.OnThisDayInfoEntity
 import com.migvidal.materialwiki.core.data.storage.db.daos.OnThisDayInfoDao
 import javax.inject.Inject

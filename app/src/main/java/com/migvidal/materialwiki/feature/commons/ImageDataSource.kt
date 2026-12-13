@@ -1,4 +1,4 @@
-package com.migvidal.materialwiki.core.data.data_source
+package com.migvidal.materialwiki.feature.commons
 
 import com.migvidal.materialwiki.core.data.network.api.api_service.core.ImageDescriptor
 import com.migvidal.materialwiki.core.data.storage.db.ImageEntity
@@ -10,7 +10,6 @@ import com.migvidal.materialwiki.feature.feed.model.toDbEntity
 import kotlinx.datetime.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.uuid.Uuid
 
 @Singleton
 class ImageDataSource @Inject constructor(
@@ -19,10 +18,6 @@ class ImageDataSource @Inject constructor(
     private val imagesWrapperDao: ImagesWrapperDao,
 ) {
     val imagesDirUri = imageRepository.imagesDirUri
-
-    fun getImagesFlow(date: LocalDate) = imageDao.getByDate(date)
-
-    suspend fun getImageWrapper(id: Uuid) = imagesWrapperDao.getById(id)
 
     fun getImageWrappers(date: LocalDate) = imagesWrapperDao.getByDate(date)
     fun clearFileCache() = imageRepository.deleteAll()

@@ -5,7 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.migvidal.materialwiki.core.data.network.ConnectionStatus
 import com.migvidal.materialwiki.core.data.network.NetworkManager
 import com.migvidal.materialwiki.feature.feed.model.UiImage
-import com.migvidal.materialwiki.feature.article.ArticleProvider
+import com.migvidal.materialwiki.feature.article.ArticleStateProvider
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
 class ImageDetailsViewModel @AssistedInject constructor(
     private val networkManager: NetworkManager,
     private val imageProvider: ImageDetailsProvider,
-    private val articleProvider: ArticleProvider,
+    private val articleProvider: ArticleStateProvider,
     @Assisted private val mainImg: UiImage?,
     @Assisted private val selectedImgUrl: String,
 ) : ViewModel() {

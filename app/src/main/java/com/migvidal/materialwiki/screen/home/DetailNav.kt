@@ -86,11 +86,8 @@ fun DetailNav(
             creationCallback = { it.create(selectedItem) },
         )
     }
-    val articleState = run {
-        articleViewModel ?: return@run null
-        articleViewModel.state.collectAsStateWithLifecycle(initialValue = ArticleState()).value
-    }
-
+    val articleState =
+        articleViewModel?.state?.collectAsStateWithLifecycle(initialValue = null)?.value
 
     LaunchedEffect(key) {
         navController.popBackStack(route = destination, inclusive = false)
@@ -114,7 +111,7 @@ fun DetailNav(
                         navController.navigate(route = ImageDestination(event.url))
                     }
 
-                    ArticleEvent.Refresh -> articleViewModel?.fetch()
+                    ArticleEvent.Refresh -> articleViewModel?.download()
                 }
             }
         }

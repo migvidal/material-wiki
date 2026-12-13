@@ -57,5 +57,9 @@ object DatabaseModule {
 
     @Provides
     @Singleton
+    fun provideExtendedArticleDao(db: MaterialWikiDatabase) = db.extendedArticleDao()
+
+    @Provides
+    @Singleton
     fun provideDbCallbacks(db: MaterialWikiDatabase) = DbCallbacks(db)
 }

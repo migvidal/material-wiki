@@ -1,10 +1,12 @@
-package com.migvidal.materialwiki.core.data.data_source
+package com.migvidal.materialwiki.feature.feed
 
 import com.migvidal.materialwiki.core.data.storage.db.FeedArticleEntity
 import com.migvidal.materialwiki.core.data.storage.db.FeedArticleEntity.OnThisDayInfoEntity
 import com.migvidal.materialwiki.core.data.storage.db.ImagesWrapperEntity
 import com.migvidal.materialwiki.core.data.storage.db.TitleEntity
 import com.migvidal.materialwiki.core.data.storage.db.daos.FeedArticleDao
+import com.migvidal.materialwiki.feature.commons.ImageDataSource
+import com.migvidal.materialwiki.feature.commons.TextsCacheWriter
 import com.migvidal.materialwiki.feature.feed.model.ApiFeed
 import com.migvidal.materialwiki.feature.feed.model.toDescriptor
 import kotlinx.datetime.LocalDate
@@ -15,7 +17,7 @@ import javax.inject.Singleton
 class FeedArticleDataSource @Inject constructor(
     private val feedArticleDao: FeedArticleDao,
     private val imageDataSource: ImageDataSource,
-    private val textDataSource: TextDataSource,
+    private val textsCacheWriter: TextsCacheWriter,
     private val onThisDayInfoDataSource: OnThisDayInfoDataSource,
     private val mostReadInfoDataSource: MostReadInfoDataSource,
 
@@ -27,12 +29,12 @@ class FeedArticleDataSource @Inject constructor(
         vararg articles: ApiFeed.ApiFeaturedArticle,
     ): List<FeedArticleEntity> {
         val entities = articles.mapNotNull { article ->
-            val img = article.originalimage?.toDescriptor() ?: return@mapNotNull null
+            val img = article.originalimage?.toDescriptor(null) ?: return@mapNotNull null
             val imagesWrapperEntity =
                 imageDataSource.cacheImagesWrapper(original = img, date = date)
             article.toDbEntity(
                 date = date,
-                titleEntity = textDataSource.cacheTitles(article.titles).first(),
+                titleEntity = textsCacheWriter.cacheTitles(article.titles).first(),
                 imagesWrapperEntity = imagesWrapperEntity,
             )
         }
@@ -57,9 +59,9 @@ class FeedArticleDataSource @Inject constructor(
         vararg onThisDayArticle: ApiFeed.OnThisDay.OnThisDayArticle,
     ): List<FeedArticleEntity> {
         val entities = onThisDayArticle.mapNotNull { page ->
-            val titleEntity = textDataSource.cacheTitles(page.titles).first()
-            val original = page.originalimage?.toDescriptor() ?: return@mapNotNull null
-            val thumb = page.thumbnail?.toDescriptor()
+            val titleEntity = textsCacheWriter.cacheTitles(page.titles).first()
+            val original = page.originalimage?.toDescriptor(null) ?: return@mapNotNull null
+            val thumb = page.thumbnail?.toDescriptor(null)
             val imagesWrapperEntity = imageDataSource.cacheImagesWrapper(
                 date = date,
                 original = original,
@@ -88,8 +90,8 @@ class FeedArticleDataSource @Inject constructor(
         vararg mostReadArticles: ApiFeed.MostRead.ApiMostReadArticle,
     ): List<FeedArticleEntity> {
         val entities = mostReadArticles.map { mostRead ->
-            val titleEntity = textDataSource.cacheTitles(mostRead.titles).first()
-            val image = mostRead.originalimage?.toDescriptor()
+            val titleEntity = textsCacheWriter.cacheTitles(mostRead.titles).first()
+            val image = mostRead.originalimage?.toDescriptor(null)
             val imagesEntity = image?.let {
                 imageDataSource.cacheImagesWrapper(date = date, original = it, thumbnail = null)
             }

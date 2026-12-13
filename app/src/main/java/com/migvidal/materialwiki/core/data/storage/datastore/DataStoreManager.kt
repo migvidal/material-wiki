@@ -15,7 +15,7 @@ import javax.inject.Singleton
 class DataStoreManager @Inject constructor(private val context: Context) {
     private val latestDateKey = stringPreferencesKey("latest_date")
 
-    val latestDate = context.dataStore.data.map { preferences ->
+    val latestSavedDate = context.dataStore.data.map { preferences ->
         val dateString = preferences[latestDateKey]
         dateString?.let { LocalDate.parse(it) }
     }

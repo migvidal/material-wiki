@@ -1,0 +1,20 @@
+{
+  "batchcomplete": true,
+  "query": {
+    "pages": [
+      {
+        "ns": 6,
+        "title": "File:20040908-12+florida1-4-515h.jpg",
+        "missing": true,
+        "contentmodel": "wikitext",
+        "pagelanguage": "en",
+        "pagelanguagehtmlcode": "en",
+        "pagelanguagedir": "ltr",
+        "fullurl": "https://en.wikipedia.org/wiki/File:20040908-12%2Bflorida1-4-515h.jpg",
+        "editurl": "https://en.wikipedia.org/w/index.php?title=File:20040908-12%2Bflorida1-4-515h.jpg&action=edit",
+        "canonicalurl": "https://en.wikipedia.org/wiki/File:20040908-12%2Bflorida1-4-515h.jpg",
+        "imagerepository": ""
+      }
+    ]
+  }
+}

@@ -99,9 +99,14 @@ sealed interface ApiFeedArticle : Page {
 data class Titles(
     val canonical: String,
     val normalized: String?,
-): Parcelable
+) : Parcelable
 
-fun ApiImage.toDescriptor(): ImageDescriptor?{
-    val link = source?:url?: return null
-    return ImageDescriptor(height = height, width = width, url = link)
+fun ApiImage.toDescriptor(ownerArticleTitle: String?): ImageDescriptor? {
+    val link = source ?: url ?: return null
+    return ImageDescriptor(
+        height = height,
+        width = width,
+        url = link,
+        ownerArticleTitle = ownerArticleTitle,
+    )
 }

@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.migvidal.materialwiki.R
+import com.migvidal.materialwiki.core.data.network.ConnectionStatus
 import com.migvidal.materialwiki.core.ui.components.CardWithImage
 import com.migvidal.materialwiki.core.ui.components.CardWithSmallImage
 import com.migvidal.materialwiki.core.ui.components.CustomAsyncImage
@@ -33,9 +34,12 @@ import com.migvidal.materialwiki.core.ui.components.LazyRowWithTextCard
 import com.migvidal.materialwiki.core.ui.components.CustomElevatedCard
 import com.migvidal.materialwiki.core.ui.components.CustomPreHeading
 import com.migvidal.materialwiki.core.ui.components.CustomText
+import com.migvidal.materialwiki.core.ui.components.LoadingDataScaffold
 import com.migvidal.materialwiki.core.ui.components.MostReadInfo
 import com.migvidal.materialwiki.core.ui.model.ImageDto
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
+import com.migvidal.materialwiki.core.ui.model.RequestStatus.Failure.FailureKind.WhileCaching
+import com.migvidal.materialwiki.core.ui.model.RequestStatus.Failure.FailureKind.WhileFetching
 import com.migvidal.materialwiki.core.ui.model.TitledPageDto
 import com.migvidal.materialwiki.feature.feed.model.UiDayImage
 import com.migvidal.materialwiki.feature.feed.model.UiFeedArticle
@@ -46,21 +50,14 @@ fun FeedUi(
     state: FeedState,
     eventSink: (FeedEvent) -> Unit,
 ) {
-    val status = state.response.status
-    PullToRefreshBox(
-        isRefreshing = status is RequestStatus.Loading,
+    LoadingDataScaffold(
+        modifier = modifier,
+        connectionStatus = state.connectionStatus,
+        requestStatus = state.requestStatus,
         onRefresh = { eventSink(FeedEvent.Refresh) },
     ) {
-        Column(modifier = modifier) {
-            Column{
-                when {
-                    !state.connected -> Text(text = stringResource(R.string.no_internet))
-                    status is RequestStatus.Failure -> Text(text = status.message)
-                }
-                Text(text = "Last update: ${ state.lastUpdatedAt }")
-            }
-            FeedBody(state = state, eventSink = eventSink)
-        }
+        Text(text = "Last update: ${ state.lastUpdatedAt }")
+        FeedBody(state = state, eventSink = eventSink)
     }
 }
 
@@ -70,10 +67,9 @@ private fun FeedBody(
     eventSink: (FeedEvent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val response = state.response
-    val status = response.status
+    val status = state.requestStatus
     val isLoading = status is RequestStatus.Loading
-    val feed = response.data
+    val feed = state.data
     val selectedItem = state.selectedItem
     LazyColumn(modifier = modifier) {
 
@@ -82,7 +78,7 @@ private fun FeedBody(
         customStickyHeader(R.string.today)
 
         item {
-            val img = feed?.dayImage
+            val img = feed.dayImage
             val isSelected =
                 selectedItem is ImageDto && selectedItem.image?.fileLocalUri == img?.image?.fileLocalUri
             ImageOfTheDay(
@@ -96,9 +92,9 @@ private fun FeedBody(
                     eventSink(event)
                 })
         }
-        val articles = feed?.articles
+        val articles = feed.articles
         item {
-            val featured = articles?.find { it.isFeatured }
+            val featured = articles.find { it.isFeatured }
             val isSelected =
                 selectedItem is TitledPageDto && selectedItem.titles.canonical == featured?.titles?.canonical
             Featured(
@@ -118,7 +114,7 @@ private fun FeedBody(
                 })
         }
         item {
-            val mostRead = articles?.filter { it.mostReadInfo != null } ?: emptyList()
+            val mostRead = articles.filter { it.mostReadInfo != null }
 
             MostReadSection(
                 modifier = Modifier.then(cardPadding),
@@ -137,9 +133,9 @@ private fun FeedBody(
         }
         customStickyHeader(R.string.on_this_day)
 
-        val onThisDay = articles?.filter { it.onThisDayInfo != null } ?: emptyList()
+        val onThisDay = articles.filter { it.onThisDayInfo != null }
         val onThisDayOrganized = onThisDay.groupBy { it.onThisDayInfo!!.onThisDayYear }.toList()
-        items(items = onThisDayOrganized) { (year, articles) ->
+        items(items = onThisDayOrganized) { (_, articles) ->
             OnThisDayItem(
                 modifier = Modifier.then(cardPadding),
                 onThisDayArticles = articles,

@@ -22,8 +22,7 @@ interface FeedArticleDao {
     suspend fun deleteAll()
 
     @Transaction
-    @Query("""SELECT * FROM feed_article WHERE date = :date """)
-
+    @Query("SELECT * FROM feed_article WHERE date = :date")
     fun getByDate(date: LocalDate): Flow<List<FeedArticleTuple>>
 
 }

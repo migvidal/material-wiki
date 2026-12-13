@@ -1,5 +1,6 @@
 package com.migvidal.materialwiki.core.data.network.api.api_service.core
 import android.os.Parcelable
+import com.migvidal.materialwiki.feature.article.ApiArticleResponse
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
 
@@ -37,7 +38,12 @@ data class ApiImage(
 @Serializable
 @Parcelize
 data class ImageDescriptor(
-    override val height: Int,
-    override val width: Int,
+    override val height: Int = AUTOMATIC,
+    override val width: Int = AUTOMATIC,
     val url: String,
-): Sizeable, Parcelable
+    val ownerArticleTitle: String?,
+): Sizeable, Parcelable {
+    companion object {
+        const val AUTOMATIC = -1
+    }
+}

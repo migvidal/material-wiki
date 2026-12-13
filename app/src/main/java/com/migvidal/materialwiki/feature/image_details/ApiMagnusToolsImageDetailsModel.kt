@@ -1,40 +1,32 @@
 package com.migvidal.materialwiki.feature.image_details
 
 import io.ktor.http.Url
-import kotlinx.datetime.LocalDate
-import kotlinx.serialization.DeserializationStrategy
-import kotlinx.serialization.InternalSerializationApi
-import kotlinx.serialization.Polymorphic
-import kotlinx.serialization.PolymorphicSerializer
-import kotlinx.serialization.SealedClassSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.internal.AbstractPolymorphicSerializer
 import kotlinx.serialization.json.JsonContentPolymorphicSerializer
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.jsonObject
-import java.io.Serial
 import kotlin.time.Instant
 
 @Serializable
-data class MagnusToolsImageDetailsModel(
-    val response: Response
+data class ApiMagnusToolsImageDetailsModel(
+    val response: ApiResponse
 ) {
     @Serializable
-    data class Response(
+    data class ApiResponse(
         val version: String,
-        val file: File,
-        val meta: Meta,
-        val description: Description,
-        val categories: Categories,
-        val licenses: Licenses,
-        val versions: Versions,
+        val file: ApiFile,
+        val meta: ApiMeta,
+        val description: ApiDescription,
+        val categories: ApiCategories,
+        val licenses: ApiLicenses,
+        val versions: ApiVersions,
     ) {
         @Serializable
-        data class File(
+        data class ApiFile(
             val name: String,
             val title: String,
-            val urls: Urls,
+            val urls: ApiUrls,
             val size: Int,
             val width: Int,
             val height: Int,
@@ -46,7 +38,7 @@ data class MagnusToolsImageDetailsModel(
             val source: String,
         ) {
             @Serializable
-            data class Urls(
+            data class ApiUrls(
                 val file: Url,
                 val description: Description,
                 val thumbnail: Url,
@@ -57,13 +49,13 @@ data class MagnusToolsImageDetailsModel(
         }
 
         @Serializable
-        data class Meta(val item: List<Item>) {
+        data class ApiMeta(val item: List<ApiItem>) {
             @Serializable
-            data class Item(val name: String, val value: String)
+            data class ApiItem(val name: String, val value: String)
         }
 
         @Serializable
-        data class Description(
+        data class ApiDescription(
             val language: List<Language>
         ) {
             @Serializable
@@ -75,21 +67,21 @@ data class MagnusToolsImageDetailsModel(
         }
 
         @Serializable
-        data class Categories(val category: List<String>)
+        data class ApiCategories(val category: List<String>)
 
         @Serializable
-        data class Licenses(val selfmade: Int? = null, val license: List<License>) {
+        data class ApiLicenses(val selfmade: Int? = null, val license: List<ApiLicense>) {
 
-            @Serializable(with = LicenseSerializer::class)
-            sealed interface License {
+            @Serializable(with = ApiLicenseSerializer::class)
+            sealed interface ApiLicense {
                 val name: String
             }
 
             @Serializable
-            data class BasicLicense(override val name: String) : License
+            data class BasicApiLicense(override val name: String) : ApiLicense
 
             @Serializable
-            data class LicenseWithFullText(
+            data class ApiLicenseWithFullText(
                 override val name: String,
                 @SerialName("full_name") val fullName: String,
                 @SerialName("attach_full_license_text") val attachFullLicenseText: String,
@@ -99,24 +91,24 @@ data class MagnusToolsImageDetailsModel(
                 @SerialName("license_logo_url") val licenseLogoUrl: String,
                 @SerialName("license_info_url") val licenseInfoUrl: String,
                 @SerialName("license_text_url") val licenseTextUrl: String,
-            ) : License
+            ) : ApiLicense
 
-            object LicenseSerializer : JsonContentPolymorphicSerializer<License>(License::class) {
+            object ApiLicenseSerializer : JsonContentPolymorphicSerializer<ApiLicense>(ApiLicense::class) {
                 override fun selectDeserializer(element: JsonElement) =
                     when {
-                        "full_name" in element.jsonObject -> LicenseWithFullText.serializer()
-                        else -> BasicLicense.serializer()
+                        "full_name" in element.jsonObject -> ApiLicenseWithFullText.serializer()
+                        else -> BasicApiLicense.serializer()
                     }
 
             }
         }
 
         @Serializable
-        data class Versions(
-            val version: List<Version>
+        data class ApiVersions(
+            val version: List<ApiVersion>
         ) {
             @Serializable
-            data class Version(
+            data class ApiVersion(
                 val timestamp: Instant,
                 val user: String,
                 val size: Int,
