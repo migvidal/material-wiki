@@ -4,7 +4,7 @@ import android.content.Context
 import android.content.res.Resources
 import com.migvidal.materialwiki.R
 import com.migvidal.materialwiki.core.data.network.api.api_service.core.FAKE_DELAY
-import com.migvidal.materialwiki.feature.image_details.ApiMagnusToolsImageDetailsModel
+import com.migvidal.materialwiki.feature.image_details.ApiImageDetailsModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.delay
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -23,9 +23,9 @@ class FakeMagnusToolsWikiCommonsApi @Inject constructor(
         name: String,
         thumbnailWidth: Int,
         thumbnailHeight: Int
-    ): ApiMagnusToolsImageDetailsModel {
+    ): ApiImageDetailsModel {
         val inputStream = resources.openRawResource(R.raw.commons_metadata)
         delay(FAKE_DELAY)
-        return json.decodeFromStream<ApiMagnusToolsImageDetailsModel>(inputStream)
+        return json.decodeFromStream<ApiImageDetailsModel>(inputStream)
     }
 }

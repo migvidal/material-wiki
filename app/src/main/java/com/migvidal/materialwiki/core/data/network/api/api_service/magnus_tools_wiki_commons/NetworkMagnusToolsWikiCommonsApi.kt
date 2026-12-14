@@ -1,7 +1,7 @@
 package com.migvidal.materialwiki.core.data.network.api.api_service.magnus_tools_wiki_commons
 
 import com.migvidal.materialwiki.core.data.network.api.di.MAGNUS_TOOLS_WIKI_COMMONS_CLIENT
-import com.migvidal.materialwiki.feature.image_details.ApiMagnusToolsImageDetailsModel
+import com.migvidal.materialwiki.feature.image_details.ApiImageDetailsModel
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.get
@@ -20,5 +20,5 @@ class NetworkMagnusToolsWikiCommonsApi @Inject constructor(@Named(MAGNUS_TOOLS_W
                 append(name = "thumbwidth", value = thumbnailWidth.toString())
                 append(name = "thumbwheight", value = thumbnailHeight.toString())
             }
-        }.body<ApiMagnusToolsImageDetailsModel>()
+        }.body<ApiImageDetailsModel>()
 }

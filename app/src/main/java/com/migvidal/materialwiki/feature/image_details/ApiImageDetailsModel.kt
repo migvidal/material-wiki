@@ -9,16 +9,14 @@ import kotlinx.serialization.json.jsonObject
 import kotlin.time.Instant
 
 @Serializable
-data class ApiMagnusToolsImageDetailsModel(
+data class ApiImageDetailsModel(
     val response: ApiResponse
 ) {
     @Serializable
     data class ApiResponse(
         val version: String,
         val file: ApiFile,
-        val meta: ApiMeta,
         val description: ApiDescription,
-        val categories: ApiCategories,
         val licenses: ApiLicenses,
         val versions: ApiVersions,
     ) {
@@ -36,6 +34,7 @@ data class ApiMagnusToolsImageDetailsModel(
             val date: String,
             val author: String,
             val source: String,
+            val permission: String,
         ) {
             @Serializable
             data class ApiUrls(
@@ -49,25 +48,16 @@ data class ApiMagnusToolsImageDetailsModel(
         }
 
         @Serializable
-        data class ApiMeta(val item: List<ApiItem>) {
-            @Serializable
-            data class ApiItem(val name: String, val value: String)
-        }
-
-        @Serializable
         data class ApiDescription(
-            val language: List<Language>
+            val language: List<ApiLanguage>
         ) {
             @Serializable
-            data class Language(
+            data class ApiLanguage(
                 val code: String,
                 val name: String? = null,
                 val value: String,
             )
         }
-
-        @Serializable
-        data class ApiCategories(val category: List<String>)
 
         @Serializable
         data class ApiLicenses(val selfmade: Int? = null, val license: List<ApiLicense>) {

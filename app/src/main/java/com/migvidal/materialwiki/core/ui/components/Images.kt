@@ -55,7 +55,7 @@ fun CustomAsyncImage(
 
     val context = LocalContext.current
 
-    val isVisible = imageStatus == Failure && uriOrNull != null
+    val isVisible = imageStatus != Failure && uriOrNull != null
 
     Box(
         modifier = modifier

@@ -41,10 +41,6 @@ object DatabaseModule {
 
     @Provides
     @Singleton
-    fun provideImagesWrapperDao(db: MaterialWikiDatabase) = db.imageWrapperDao()
-
-    @Provides
-    @Singleton
     fun provideFeedArticleDao(db: MaterialWikiDatabase) = db.feedArticleDao()
 
     @Provides
@@ -58,6 +54,22 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideExtendedArticleDao(db: MaterialWikiDatabase) = db.extendedArticleDao()
+
+    @Provides
+    @Singleton
+    fun provideImageFileDao(db: MaterialWikiDatabase) = db.imageFileDao()
+
+    @Provides
+    @Singleton
+    fun provideImageDescriptionDao(db: MaterialWikiDatabase) = db.imageDescriptionDao()
+
+    @Provides
+    @Singleton
+    fun provideImageLicenseDao(db: MaterialWikiDatabase) = db.imageLicenseDao()
+
+    @Provides
+    @Singleton
+    fun provideImageVersionDao(db: MaterialWikiDatabase) = db.imageVersionDao()
 
     @Provides
     @Singleton

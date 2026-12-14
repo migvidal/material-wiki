@@ -7,7 +7,7 @@ import com.migvidal.materialwiki.core.data.storage.db.daos.DayImageDao
 import com.migvidal.materialwiki.core.data.storage.db.daos.ExtendedArticleDao
 import com.migvidal.materialwiki.core.data.storage.db.daos.FeedArticleDao
 import com.migvidal.materialwiki.core.data.storage.db.daos.ImageDao
-import com.migvidal.materialwiki.core.data.storage.db.daos.ImagesWrapperDao
+import com.migvidal.materialwiki.core.data.storage.db.daos.ImageFileDao
 import com.migvidal.materialwiki.core.data.storage.db.daos.MostReadInfoDao
 import com.migvidal.materialwiki.core.data.storage.db.daos.OnThisDayInfoDao
 import com.migvidal.materialwiki.core.data.storage.db.daos.TextDao
@@ -18,7 +18,6 @@ import javax.inject.Singleton
     version = 1,
     entities = [
         ImageEntity::class,
-        ImagesWrapperEntity::class,
         TextEntity::class,
         TitleEntity::class,
         FeedArticleEntity::class,
@@ -26,6 +25,10 @@ import javax.inject.Singleton
         FeedArticleEntity.MostReadInfoEntity::class,
         DayImageEntity::class,
         ExtendedArticleEntity::class,
+        ImageFileEntity::class,
+        ImageFileEntity.ImageVersionEntity::class,
+        ImageFileEntity.ImageLicenseEntity::class,
+        ImageFileEntity.ImageDescriptionEntity::class,
     ],
     //exportSchema = true,
 )
@@ -36,10 +39,13 @@ abstract class MaterialWikiDatabase : RoomDatabase() {
     abstract fun onThisDayInfoDao(): OnThisDayInfoDao
     abstract fun dayImageDao(): DayImageDao
     abstract fun imageDao(): ImageDao
-    abstract fun imageWrapperDao(): ImagesWrapperDao
     abstract fun textDao(): TextDao
     abstract fun titleDao(): TitleDao
     abstract fun extendedArticleDao(): ExtendedArticleDao
+    abstract fun imageFileDao(): ImageFileDao
+    abstract fun imageDescriptionDao(): ImageFileDao.ImageDescriptionDao
+    abstract fun imageLicenseDao(): ImageFileDao.ImageLicenseDao
+    abstract fun imageVersionDao(): ImageFileDao.ImageVersionDao
 }
 
 @Singleton

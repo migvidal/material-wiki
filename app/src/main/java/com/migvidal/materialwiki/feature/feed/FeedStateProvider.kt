@@ -22,12 +22,12 @@ class FeedStateProvider @Inject constructor(
 ) {
     private val _selectedItem = MutableStateFlow<Selectable?>(null)
 
-    suspend fun getState() = combine(
+    val state = combine(
         flow = networkManager.status,
         flow2 = feedDataSource.requestStatus,
-        flow3 = feedDataSource.feed(),
+        flow3 = feedDataSource.feed,
         flow4 = _selectedItem,
-        flow5 = feedDataSource.getDate(),
+        flow5 = feedDataSource.dateFlow,
     ) { conStatus, requestStatus, feed, selectedItem, date ->
         FeedState(
             data = feed,

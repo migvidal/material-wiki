@@ -6,6 +6,7 @@ import com.migvidal.materialwiki.core.data.storage.datastore.DataStoreManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -33,14 +34,18 @@ class SystemDateProvider @Inject constructor(
             Clock.System.todayIn(TimeZone.currentSystemDefault())
         }
 
-    suspend fun getLastDateWithConnection() = dataStoreManager.latestSavedDate.map {
-        it ?: systemDate
-    }.stateIn(scope)
+    val lastDateWithConnection = dataStoreManager.latestSavedDate
+        .map { it ?: systemDate }
+        .stateIn(
+            scope = scope,
+            started = SharingStarted.Eagerly,
+            initialValue = systemDate,
+        )
 
     private fun observeAndCacheDate() {
         scope.launch {
             networkManager.status.collectLatest { status ->
-                when(status) {
+                when (status) {
                     ConnectionStatus.GAINED -> dataStoreManager.updateDate(systemDate)
                     ConnectionStatus.LOSING -> {}
                     ConnectionStatus.LOST -> {}

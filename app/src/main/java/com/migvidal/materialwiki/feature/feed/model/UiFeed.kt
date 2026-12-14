@@ -10,14 +10,10 @@ data class UiTitles(
 )
 
 data class UiImage(
+    val title: String,
     val width: Int,
     val height: Int,
     val fileLocalUri: String,
-)
-
-data class UiImages(
-    val original: UiImage,
-    val thumbnail: UiImage?,
 )
 
 data class UiMostReadInfo(
@@ -39,7 +35,7 @@ data class UiCoordinates(
 data class UiFeedArticle(
     val date: LocalDate,
     val titles: UiTitles,
-    val images: UiImages,
+    val thumbnail: UiImage?,
     val description: String?,
     val extract: UiText,
     val isFeatured: Boolean,

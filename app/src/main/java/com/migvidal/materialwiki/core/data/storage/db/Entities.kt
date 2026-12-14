@@ -4,33 +4,12 @@ import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.PrimaryKey
 import kotlinx.datetime.LocalDate
+import kotlin.time.Instant
 import kotlin.uuid.Uuid
 
 sealed interface Dated {
     val date: LocalDate?
 }
-
-@Entity(
-    tableName = "images_wrapper",
-    foreignKeys = [
-        ForeignKey(
-            entity = ImageEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["originalId"],
-        ),
-        ForeignKey(
-            entity = ImageEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["thumbnailId"],
-        ),
-    ],
-)
-data class ImagesWrapperEntity(
-    @PrimaryKey val id: Uuid = Uuid.random(),
-    val originalId: Uuid,
-    val thumbnailId: Uuid? = null,
-    override val date: LocalDate?,
-) : Dated
 
 @Entity(
     tableName = "image", foreignKeys = [
@@ -42,7 +21,7 @@ data class ImagesWrapperEntity(
     ]
 )
 data class ImageEntity(
-    @PrimaryKey val id: Uuid = Uuid.random(),
+    @PrimaryKey val title:String,
     val fileName: String,
     val width: Int,
     val height: Int,
@@ -72,9 +51,9 @@ data class TitleEntity(
             childColumns = ["titlesId"],
         ),
         ForeignKey(
-            entity = ImagesWrapperEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["imagesWrapperId"],
+            entity = ImageEntity::class,
+            parentColumns = ["title"],
+            childColumns = ["thumbnailTitle"],
         ),
         ForeignKey(
             entity = FeedArticleEntity.MostReadInfoEntity::class,
@@ -92,7 +71,7 @@ data class FeedArticleEntity(
     @PrimaryKey val title: String,
     val titlesId: Uuid,
     val extract: String,
-    val imagesWrapperId: Uuid?,
+    val thumbnailTitle: String?,
     val isFeatured: Boolean,
     val description: String?,
     val mostReadId: Uuid?,
@@ -121,8 +100,8 @@ data class FeedArticleEntity(
     tableName = "day_image", foreignKeys = [
         ForeignKey(
             entity = ImageEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["imageId"],
+            parentColumns = ["title"],
+            childColumns = ["imageTitle"],
         ),
         ForeignKey(
             entity = TextEntity::class,
@@ -144,7 +123,7 @@ data class FeedArticleEntity(
 )
 data class DayImageEntity(
     @PrimaryKey val title: String,
-    val imageId: Uuid?,
+    val imageTitle: String?,
     val filePage: String?,
     val artistId: Uuid,
     val creditId: Uuid,
@@ -159,4 +138,81 @@ data class ExtendedArticleEntity(
     val wikiBaseItem: String?,
     val canonicalUrl: String?,
 )
+
+@Entity(
+    tableName = "image_file",
+    foreignKeys = [
+        ForeignKey(
+            entity = ImageEntity::class,
+            parentColumns = ["title"],
+            childColumns = ["thumbnailTitle"],
+        )
+    ],
+)
+data class ImageFileEntity(
+    @PrimaryKey val title: String,
+    val thumbnailTitle: String?,
+    val name: String,
+    val sizeBytes: Int,
+    val uploader: String,
+    val uploadDate: Instant,
+    val author: String,
+    val source: String,
+    val permission: String,
+) {
+    @Entity(
+        tableName = "image_description",
+        foreignKeys = [
+            ForeignKey(
+                entity = ImageFileEntity::class,
+                parentColumns = ["title"],
+                childColumns = ["ownerFileTitle"],
+            )
+        ],
+    )
+    data class ImageDescriptionEntity(
+        @PrimaryKey val id: Uuid = Uuid.random(),
+        val langCode: String,
+        val langName: String?,
+        val description: String,
+        val ownerFileTitle: String,
+    )
+
+    @Entity(
+        tableName = "image_license",
+        foreignKeys = [
+            ForeignKey(
+                entity = ImageFileEntity::class,
+                parentColumns = ["title"],
+                childColumns = ["ownerFileTitle"],
+            )
+        ],
+    )
+    data class ImageLicenseEntity(
+        @PrimaryKey val title: String,
+        val ownerFileTitle: String,
+    )
+
+    @Entity(
+        tableName = "image_version",
+        foreignKeys = [
+            ForeignKey(
+                entity = ImageFileEntity::class,
+                parentColumns = ["title"],
+                childColumns = ["ownerFileTitle"],
+            ),
+            ForeignKey(
+                entity = ImageEntity::class,
+                parentColumns = ["title"],
+                childColumns = ["imageTitle"],
+            ),
+        ],
+    )
+    data class ImageVersionEntity(
+        @PrimaryKey val sha1: String,
+        val timestamp: Instant,
+        val imageTitle: String,
+        val ownerFileTitle: String,
+    )
+}
 

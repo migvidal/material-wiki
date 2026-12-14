@@ -2,51 +2,33 @@ package com.migvidal.materialwiki.feature.image_details
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.migvidal.materialwiki.core.data.network.ConnectionStatus
-import com.migvidal.materialwiki.core.data.network.NetworkManager
 import com.migvidal.materialwiki.feature.feed.model.UiImage
-import com.migvidal.materialwiki.feature.article.ArticleStateProvider
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = ImageDetailsViewModel.Factory::class)
 class ImageDetailsViewModel @AssistedInject constructor(
-    private val networkManager: NetworkManager,
-    private val imageProvider: ImageDetailsProvider,
-    private val articleProvider: ArticleStateProvider,
-    @Assisted private val mainImg: UiImage?,
+    private val imageDetailsProvider: ImageDetailsStateProvider,
     @Assisted private val selectedImgUrl: String,
+    @Assisted private val mainImg: UiImage?,
 ) : ViewModel() {
 
-    private val connectionStatus = networkManager.status
-    val state = combine(
-        flow = connectionStatus,
-        flow2 = articleProvider.images,
-        flow3 = imageProvider.response,
-    ) { conStatus, images, detailsResponse ->
-        val allImages = images + listOfNotNull(mainImg)
-        val selectedImg = allImages.find { it.fileLocalUri == selectedImgUrl }
-        val connected = conStatus == ConnectionStatus.GAINED
-        ImageDetailState(
-            connected = connected,
-            image = selectedImg,
-            detailsResponse = detailsResponse,
-        )
-    }
+    fun state(title: String) = imageDetailsProvider.getState(
+        title = title,
+        originalImage = mainImg,
+    )
 
-    fun fetch() {
-        if (connectionStatus.value != ConnectionStatus.GAINED) return
+    fun download() {
         viewModelScope.launch {
-            imageProvider.fetchByUrl(selectedImgUrl)
+            imageDetailsProvider.downloadByUrl(url = selectedImgUrl)
         }
     }
 
     init {
-        fetch()
+        download()
     }
 
     @AssistedFactory
@@ -54,9 +36,3 @@ class ImageDetailsViewModel @AssistedInject constructor(
         fun create(url: String, mainImg: UiImage?): ImageDetailsViewModel
     }
 }
-
-data class ImageDetailState(
-    val connected: Boolean = true,
-    val image: UiImage? = null,
-    val detailsResponse: ImageDetailsResponse = ImageDetailsResponse(),
-)

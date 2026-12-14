@@ -20,8 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -37,9 +35,11 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.migvidal.materialwiki.R
+import com.migvidal.materialwiki.core.data.storage.db.daos.ImageFileTuple
 import com.migvidal.materialwiki.core.ui.components.CustomAsyncImage
 import com.migvidal.materialwiki.core.ui.components.CustomText
 import com.migvidal.materialwiki.core.ui.components.HtmlView
+import com.migvidal.materialwiki.core.ui.components.LoadingDataScaffold
 import com.migvidal.materialwiki.core.ui.model.RequestStatus
 import com.migvidal.materialwiki.feature.feed.model.UiImage
 import me.saket.telephoto.zoomable.rememberZoomablePeekOverlayState
@@ -47,15 +47,15 @@ import me.saket.telephoto.zoomable.zoomablePeekOverlay
 
 @Composable
 fun ImageDetailsUi(
-    state: ImageDetailState,
+    state: ImageDetailsState,
     scaffoldPadding: PaddingValues,
     modifier: Modifier = Modifier,
     eventSink: (ImageDetailsEvent) -> Unit,
 ) {
-    val status = state.detailsResponse.status
-    PullToRefreshBox(
+    LoadingDataScaffold(
         modifier = modifier,
-        isRefreshing = status is RequestStatus.Loading,
+        connectionStatus = state.connectionStatus,
+        requestStatus = state.requestStatus,
         onRefresh = { eventSink(ImageDetailsEvent.Refresh) },
     ) {
         ImageDetailsBody(
@@ -68,27 +68,19 @@ fun ImageDetailsUi(
 
 @Composable
 private fun ImageDetailsBody(
-    state: ImageDetailState,
+    state: ImageDetailsState,
     eventSink: (ImageDetailsEvent) -> Unit,
     scaffoldPadding: PaddingValues,
     modifier: Modifier = Modifier
 ) {
-    val response = state.detailsResponse
-    val isLoading = response.status is RequestStatus.Loading
-
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        val detailsResponse = state.detailsResponse
-        val status = detailsResponse.status
-        when {
-            !state.connected -> Text(text = stringResource(R.string.no_internet))
-            status is RequestStatus.Failure -> Text(text = status.message)
-        }
 
         val listState = rememberLazyListState()
-
         LazyColumn(modifier = Modifier.fillMaxWidth(), state = listState) {
+            val isLoading = state.requestStatus is RequestStatus.Loading
+
             stickyHeader {
-                val image = state.image
+                val image = state.originalImage
                 Image(
                     image = image,
                     isLoading = isLoading,
@@ -108,20 +100,19 @@ private fun ImageDetailsBody(
                     style = MaterialTheme.typography.titleLarge,
                 )
             }
-            val data = response.data?.response
+            val data = state.data
             item {
-                val multiLangDescriptions = data?.description?.language
-                val description = multiLangDescriptions?.find { it.code in setOf("default", "en") }
+                val multiLangDescriptions = data?.descriptions
+                val description =
+                    multiLangDescriptions?.find { it.langCode in setOf("default", "en") }
                 HtmlView(
                     modifier = Modifier.fillMaxWidth(),
-                    htmlOrNull = description?.value,
-                    isLoading = isLoading
+                    htmlOrNull = description?.description,
+                    isLoading = isLoading,
                 )
             }
 
-
-            val file = data?.file
-            fileInfo(file = file, isLoading = isLoading)
+            fileInfo(fileTuple = data, isLoading = isLoading, originalImage = state.originalImage)
         }
     }
 }
@@ -191,7 +182,8 @@ private fun Image(
 }
 
 private fun LazyListScope.fileInfo(
-    file: ApiMagnusToolsImageDetailsModel.ApiResponse.ApiFile?,
+    fileTuple: ImageFileTuple?,
+    originalImage: UiImage?,
     isLoading: Boolean,
 ) {
     item {
@@ -201,24 +193,25 @@ private fun LazyListScope.fileInfo(
             style = MaterialTheme.typography.titleLarge,
         )
     }
-    val items = if (file == null) {
+    val items = if (fileTuple == null) {
         buildList {
             repeat(2) {
                 add(R.string.empty to "")
             }
         }
     } else {
-        with(file) {
-            listOf(
-                R.string.title to title,
-                R.string.name to name,
-                R.string.date to date,
-                R.string.author to author,
-                R.string.source to source,
-                R.string.size to " $width x $height",
-                R.string.uploaded to " by $uploader in $uploadDate",
-            )
-        }
+        val file = fileTuple.imageFileEntity
+        val size = originalImage?.run {" $width x $height"}
+        val uploaded = with(file) {" by $uploader in $uploadDate"}
+        listOf(
+            R.string.title to file.title,
+            R.string.name to file.name,
+            R.string.date to file.uploadDate.toString(),
+            R.string.author to file.author,
+            R.string.source to file.source,
+            R.string.size to size,
+            R.string.uploaded to uploaded,
+        )
     }
 
     items(items = items) { (titleRes, value) ->

@@ -57,6 +57,7 @@ fun FeedUi(
         onRefresh = { eventSink(FeedEvent.Refresh) },
     ) {
         Text(text = "Last update: ${ state.lastUpdatedAt }")
+        Text(text = "Con status: ${ state.connectionStatus }")
         FeedBody(state = state, eventSink = eventSink)
     }
 }
@@ -105,7 +106,7 @@ private fun FeedBody(
                 isLoading = isLoading,
                 isSelected = isSelected,
                 onClick = {
-                    val img = featured?.images?.original ?: return@Featured
+                    val img = featured?.thumbnail ?: return@Featured
                     val event = FeedEvent.ItemClicked(
                         titles = featured.titles,
                         mainImage = img,
@@ -125,7 +126,7 @@ private fun FeedBody(
                     val mostReadInfo = item.mostReadInfo
                     val event = FeedEvent.ItemClicked(
                         titles = item.titles,
-                        mainImage = item.images.original,
+                        mainImage = item.thumbnail,
                         mostRead = mostReadInfo,
                     )
                     eventSink(event)
@@ -145,7 +146,7 @@ private fun FeedBody(
                     val event =
                         FeedEvent.ItemClicked(
                             titles = item.titles,
-                            mainImage = item.images.original
+                            mainImage = item.thumbnail,
                         )
                     eventSink(event)
                 },
@@ -226,7 +227,7 @@ private fun Featured(
         modifier = modifier,
         isSelected = isSelected,
         image = {
-            val img = featuredArticle?.images?.original
+            val img = featuredArticle?.thumbnail
             CustomAsyncImage(
                 uriOrNull = img?.fileLocalUri,
                 isDataLoading = isLoading,
@@ -264,7 +265,7 @@ private fun MostReadSection(
             isLoading = isLoading,
         )
     }, rowItems = mostRead, rowItem = { item ->
-        val img = item?.images?.original
+        val img = item?.thumbnail
         val titles = item?.titles
         val title = titles?.display
 
@@ -332,7 +333,7 @@ private fun OnThisDayItem(
                 onClick = { article?.let { onItemClicked(it) } },
                 isSelected = isSelected(titles?.canonical),
                 image = {
-                    val thumb = article?.images?.thumbnail
+                    val thumb = article?.thumbnail
                     CustomAsyncImage(
                         uriOrNull = thumb?.fileLocalUri,
                         isDataLoading = isLoading,

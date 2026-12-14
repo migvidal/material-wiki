@@ -1,12 +1,12 @@
 package com.migvidal.materialwiki.feature.feed.model
 
+import android.util.Log
 import com.migvidal.materialwiki.core.data.storage.db.FeedArticleEntity
 import com.migvidal.materialwiki.core.data.storage.db.ImageEntity
 import com.migvidal.materialwiki.core.data.storage.db.TextEntity
 import com.migvidal.materialwiki.core.data.storage.db.TitleEntity
 import com.migvidal.materialwiki.core.data.storage.db.daos.DayImageTuple
 import com.migvidal.materialwiki.core.data.storage.db.daos.FeedArticleTuple
-import com.migvidal.materialwiki.core.data.storage.db.daos.ImagesWrapperTuple
 import java.net.URI
 
 
@@ -21,14 +21,10 @@ fun TitleEntity.toUiModel() = UiTitles(
 )
 
 fun ImageEntity.toUiModel(imagesDirUri: URI) = UiImage(
+    title = title,
     width = width,
     height = height,
-    fileLocalUri = "$imagesDirUri/$fileName",
-)
-
-fun ImagesWrapperTuple.toUiModel(imagesDirUri: URI) = UiImages(
-    original = original.toUiModel(imagesDirUri),
-    thumbnail = thumbnail?.toUiModel(imagesDirUri),
+    fileLocalUri = "$imagesDirUri$fileName".also { Log.i("WTF", it) },
 )
 
 fun DayImageTuple.toUiModel(imagesDirUri: URI) = UiDayImage(
@@ -60,10 +56,10 @@ fun FeedArticleEntity.OnThisDayInfoEntity.toUiModel(): UiOnThisDayInfo {
     )
 }
 
-fun FeedArticleTuple.toUiModel(articleImages: ImagesWrapperTuple, imagesDirUri: URI) = UiFeedArticle(
+fun FeedArticleTuple.toUiModel(thumbnail: ImageEntity?, imagesDirUri: URI) = UiFeedArticle(
     date = article.date,
     titles = titles.toUiModel(),
-    images = articleImages.toUiModel(imagesDirUri),
+    thumbnail = thumbnail?.toUiModel(imagesDirUri),
     description = article.description,
     extract = UiText(text = article.extract, html = null),
     isFeatured = article.isFeatured,

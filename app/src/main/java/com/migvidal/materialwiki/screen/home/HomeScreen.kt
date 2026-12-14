@@ -36,7 +36,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
 
     val scope = rememberCoroutineScope()
     val feedViewModel: FeedViewModel = hiltViewModel()
-    val feedState = feedViewModel.feedState.collectAsStateWithLifecycle(null).value
+    val feedState = feedViewModel.state.collectAsStateWithLifecycle(null).value
     NavigableListDetailPaneScaffold(modifier = modifier, navigator = homeNavigator, listPane = {
         AnimatedPane {
             FeedUi(state = feedState ?: return@AnimatedPane) { event ->
@@ -64,7 +64,7 @@ fun HomeScreen(modifier: Modifier = Modifier) {
                         }
                     }
 
-                    FeedEvent.Refresh -> feedViewModel.fetchFeed()
+                    FeedEvent.Refresh -> feedViewModel.download()
                 }
             }
         }

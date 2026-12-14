@@ -11,15 +11,14 @@ import javax.inject.Inject
 class FeedViewModel @Inject constructor(
     private val feedProvider: FeedStateProvider,
 ) : ViewModel() {
-    suspend fun feedState() = feedProvider.getState()
+    val state = feedProvider.state
 
-    suspend fun downloadFeed() = feedProvider.download()
+    fun download() = viewModelScope.launch{ feedProvider.download() }
 
     fun selectItem(item: Selectable?) = feedProvider.selectItem(item)
 
     init {
         viewModelScope.launch {
-            downloadFeed()
             feedProvider.downloadOnEveryReconnect()
         }
     }

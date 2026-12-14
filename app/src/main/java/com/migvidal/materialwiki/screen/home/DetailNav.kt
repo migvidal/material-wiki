@@ -29,7 +29,6 @@ import com.migvidal.materialwiki.feature.article.ArticleEvent
 import com.migvidal.materialwiki.feature.article.ArticleState
 import com.migvidal.materialwiki.feature.article.ArticleUi
 import com.migvidal.materialwiki.feature.article.ArticleViewModel
-import com.migvidal.materialwiki.feature.image_details.ImageDetailState
 import com.migvidal.materialwiki.feature.image_details.ImageDetailsEvent
 import com.migvidal.materialwiki.feature.image_details.ImageDetailsUi
 import com.migvidal.materialwiki.feature.image_details.ImageDetailsViewModel
@@ -45,7 +44,7 @@ data object NothingDestination
 data object PageDestination
 
 @Serializable
-data class ImageDestination(val url: String)
+data class ImageDestination(val url: String, val title: String)
 
 @Serializable
 data class FullScreenImageDestination(val url: String, val width: Int, val height: Int)
@@ -70,7 +69,7 @@ fun DetailNav(
             if (img == null) {
                 NothingDestination
             } else {
-                ImageDestination(img.fileLocalUri)
+                ImageDestination(url = img.fileLocalUri, title = img.title)
             }
         }
 
@@ -108,10 +107,12 @@ fun DetailNav(
             ) { event ->
                 when (event) {
                     is ArticleEvent.ImageClicked -> {
-                        navController.navigate(route = ImageDestination(event.url))
+                        navController.navigate(
+                            route = ImageDestination(url = event.url, title = event.title)
+                        )
                     }
 
-                    ArticleEvent.Refresh -> articleViewModel?.download()
+                    ArticleEvent.Refresh -> articleViewModel.download()
                 }
             }
         }
@@ -128,7 +129,8 @@ fun DetailNav(
                     it.create(url = args.url, mainImg = mainImg)
                 }
             val state =
-                viewModel.state.collectAsStateWithLifecycle(initialValue = ImageDetailState()).value
+                viewModel.state(title = args.title).collectAsStateWithLifecycle(null).value
+                    ?: return@composable
 
             ImageDetailsUi(
                 state = state,
@@ -146,7 +148,7 @@ fun DetailNav(
                         navController.navigate(route)
                     }
 
-                    ImageDetailsEvent.Refresh -> viewModel.fetch()
+                    ImageDetailsEvent.Refresh -> viewModel.download()
                 }
             }
         }

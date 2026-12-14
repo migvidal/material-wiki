@@ -27,12 +27,12 @@ data class ApiImagePageResponse(
 
     @Serializable
     data class ApiImagePage(
-        override val pageid: Int?,
+        override val pageid: Int? = null,
         override val title: String,
         override val ns: Int,
         override val contentmodel: String,
         override val pagelanguage: String,
         override val canonicalurl: String? = null,
-        override val fulllurl: String?,
+        override val fulllurl: String? = null,
     ): ApiPage
 }

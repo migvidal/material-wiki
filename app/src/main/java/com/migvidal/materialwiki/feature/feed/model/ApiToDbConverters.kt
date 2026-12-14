@@ -2,7 +2,6 @@ package com.migvidal.materialwiki.feature.feed.model
 
 import com.migvidal.materialwiki.core.data.network.api.api_service.core.ImageDescriptor
 import com.migvidal.materialwiki.core.data.storage.db.DayImageEntity
-import com.migvidal.materialwiki.core.data.storage.db.ExtendedArticleEntity
 import com.migvidal.materialwiki.core.data.storage.db.ImageEntity
 import com.migvidal.materialwiki.core.data.storage.db.TextEntity
 import com.migvidal.materialwiki.core.data.storage.db.TitleEntity
@@ -13,10 +12,11 @@ fun ApiFeed.ImageOfTheDay.TextWrapper.toDbEntity() = TextEntity(text = text, htm
 fun Titles.toDbEntity() = TitleEntity(canonical = canonical, display = normalized)
 
 fun ImageDescriptor.toDbEntity(
-    date: LocalDate,
     savedFileName: String,
+    date: LocalDate? = null,
 ) = ImageEntity(
     fileName = savedFileName,
+    title = title,
     width = width,
     height = height,
     date = date,
@@ -30,7 +30,7 @@ fun ApiFeed.ImageOfTheDay.toDbEntity(
     description: TextEntity? = null,
     date: LocalDate,
 ) = DayImageEntity(
-    imageId = image?.id,
+    imageTitle = image?.title,
     title = title,
     filePage = filePage,
     artistId = artist.id,

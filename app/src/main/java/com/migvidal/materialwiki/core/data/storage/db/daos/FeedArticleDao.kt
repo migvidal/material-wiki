@@ -8,7 +8,7 @@ import androidx.room3.Query
 import androidx.room3.Relation
 import androidx.room3.Transaction
 import com.migvidal.materialwiki.core.data.storage.db.FeedArticleEntity
-import com.migvidal.materialwiki.core.data.storage.db.ImagesWrapperEntity
+import com.migvidal.materialwiki.core.data.storage.db.ImageEntity
 import com.migvidal.materialwiki.core.data.storage.db.TitleEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
@@ -34,8 +34,8 @@ data class FeedArticleTuple(
     @Relation(parentColumns = ["titlesId"], entityColumns = ["id"])
     val titles: TitleEntity,
 
-    @Relation(parentColumns = ["imagesWrapperId"], entityColumns = ["id"])
-    val images: ImagesWrapperEntity?,
+    @Relation(parentColumns = ["thumbnailTitle"], entityColumns = ["title"])
+    val thumbnail: ImageEntity?,
 
     @Relation(parentColumns = ["mostReadId"], entityColumns = ["id"])
     val mostReadInfo: FeedArticleEntity.MostReadInfoEntity?,

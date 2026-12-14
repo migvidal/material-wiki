@@ -74,7 +74,10 @@ private fun ArticleBody(
             isLoading = status is RequestStatus.Loading,
             article = article,
             mainImage = state.mainImage,
-            onImageClick = { eventSink(ArticleEvent.ImageClicked(it.fileLocalUri)) },
+            onImageClick = { eventSink(ArticleEvent.ImageClicked(
+                url = it.fileLocalUri,
+                title = it.title,
+            )) },
         )
     }
 }

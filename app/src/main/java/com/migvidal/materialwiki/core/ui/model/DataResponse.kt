@@ -1,5 +1,6 @@
 package com.migvidal.materialwiki.core.ui.model
 
+import android.util.Log
 import com.migvidal.materialwiki.core.ui.model.RequestStatus.Failure.FailureKind.WhileCaching
 import com.migvidal.materialwiki.core.ui.model.RequestStatus.Failure.FailureKind.WhileFetching
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,6 +54,7 @@ suspend fun <F, C> downloadData(
                 }
         }
         .onFailure { throwable ->
+            Log.e("downloadData", "Error downloading data", throwable)
             status.update { RequestStatus.Failure(kind = WhileFetching, throwable = throwable) }
         }
     return null
