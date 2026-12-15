@@ -7,12 +7,13 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.ktor.http.Url
 import kotlinx.coroutines.launch
 
 @HiltViewModel(assistedFactory = ImageDetailsViewModel.Factory::class)
 class ImageDetailsViewModel @AssistedInject constructor(
     private val imageDetailsProvider: ImageDetailsStateProvider,
-    @Assisted private val selectedImgUrl: String,
+    @Assisted private val selectedImgUrl: Url,
     @Assisted private val mainImg: UiImage?,
 ) : ViewModel() {
 
@@ -33,6 +34,6 @@ class ImageDetailsViewModel @AssistedInject constructor(
 
     @AssistedFactory
     interface Factory {
-        fun create(url: String, mainImg: UiImage?): ImageDetailsViewModel
+        fun create(selectedImgUrl: Url, mainImg: UiImage?): ImageDetailsViewModel
     }
 }

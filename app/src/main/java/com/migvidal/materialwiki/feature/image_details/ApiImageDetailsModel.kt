@@ -78,9 +78,9 @@ data class ApiImageDetailsModel(
                 @SerialName("attribute_author") val attributeAuthor: String,
                 @SerialName("keep_under_same_license") val keepUnderSameLicense: String,
                 @SerialName("keep_under_similar_license") val keepUnderSimilarLicense: String,
-                @SerialName("license_logo_url") val licenseLogoUrl: String,
-                @SerialName("license_info_url") val licenseInfoUrl: String,
-                @SerialName("license_text_url") val licenseTextUrl: String,
+                @SerialName("license_logo_url") val licenseLogoUrl: Url,
+                @SerialName("license_info_url") val licenseInfoUrl: Url,
+                @SerialName("license_text_url") val licenseTextUrl: Url,
             ) : ApiLicense
 
             object ApiLicenseSerializer : JsonContentPolymorphicSerializer<ApiLicense>(ApiLicense::class) {

@@ -1,5 +1,6 @@
 package com.migvidal.materialwiki.feature.feed
 
+import com.migvidal.materialwiki.core.data.network.api.api_service.core.toDescriptor
 import com.migvidal.materialwiki.core.data.storage.db.FeedArticleEntity
 import com.migvidal.materialwiki.core.data.storage.db.FeedArticleEntity.OnThisDayInfoEntity
 import com.migvidal.materialwiki.core.data.storage.db.ImageEntity
@@ -8,7 +9,6 @@ import com.migvidal.materialwiki.core.data.storage.db.daos.FeedArticleDao
 import com.migvidal.materialwiki.feature.commons.ImageDataSource
 import com.migvidal.materialwiki.feature.commons.TextsCacheWriter
 import com.migvidal.materialwiki.feature.feed.model.ApiFeed
-import com.migvidal.materialwiki.feature.feed.model.toDescriptor
 import kotlinx.datetime.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -29,7 +29,7 @@ class FeedArticleDataSource @Inject constructor(
         vararg articles: ApiFeed.ApiFeaturedArticle,
     ): List<FeedArticleEntity> {
         val entities = articles.map { article ->
-            val img = article.originalimage?.toDescriptor(null)
+            val img = article.originalimage?.toDescriptor()
             val imgEntity =
                 img?.let { imageDataSource.cacheImages(date = date, it) }?.firstOrNull()
             article.toDbEntity(
@@ -60,7 +60,7 @@ class FeedArticleDataSource @Inject constructor(
     ): List<FeedArticleEntity> {
         val entities = onThisDayArticle.map { page ->
             val titleEntity = textsCacheWriter.cacheTitles(page.titles).first()
-            val thumb = page.thumbnail?.toDescriptor(null)
+            val thumb = page.thumbnail?.toDescriptor()
             val thumbEntity =
                 thumb?.let { imageDataSource.cacheImages(date = date, it) }?.firstOrNull()
             val onThisDayInfoEntity = OnThisDayInfoEntity(
@@ -88,7 +88,7 @@ class FeedArticleDataSource @Inject constructor(
         val entities = mostReadArticles.map { mostRead ->
             val titleEntity = textsCacheWriter.cacheTitles(mostRead.titles).first()
             val image = with(mostRead) { thumbnail ?: originalimage }
-            val imageDescriptor = image?.toDescriptor(null)
+            val imageDescriptor = image?.toDescriptor()
             val imageEntity =
                 imageDescriptor?.let { imageDataSource.cacheImages(date = date, it) }?.firstOrNull()
             val mostReadInfoEntity =

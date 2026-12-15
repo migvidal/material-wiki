@@ -43,9 +43,9 @@ class FeedStateProvider @Inject constructor(
     suspend fun downloadOnEveryReconnect() {
         networkManager.status.collectLatest { status ->
             when (status) {
-                ConnectionStatus.GAINED -> download()
-                ConnectionStatus.LOSING -> {}
-                ConnectionStatus.LOST -> {}
+                ConnectionStatus.Gained -> download()
+                ConnectionStatus.Losing -> {}
+                ConnectionStatus.Lost -> {}
             }
         }
     }

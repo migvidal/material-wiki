@@ -1,6 +1,5 @@
 package com.migvidal.materialwiki.feature.feed
 
-import android.util.Log
 import com.migvidal.materialwiki.core.data.network.ConnectionStatus
 import com.migvidal.materialwiki.core.data.network.NetworkManager
 import com.migvidal.materialwiki.core.data.network.api.api_service.wikipedia.WikipediaApi
@@ -19,8 +18,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.update
-import kotlinx.datetime.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -42,7 +39,7 @@ class FeedDataSource @Inject constructor(
     val dateFlow = systemDateProvider.lastDateWithConnection
     val todayDayImage = dateFlow.flatMapLatest { dayImageDataSource.getDayImageFlow(it) }
     val todayArticles = dateFlow.flatMapLatest { articleDataSource.getArticlesFlow(it) }
-    val todayAllImages = dateFlow.flatMapLatest { imageDataSource.getImages(it) }
+    val todayAllImages = dateFlow.flatMapLatest { imageDataSource.getImagesByDate(it) }
 
     val feed = combine(
         flow = dateFlow,
@@ -62,7 +59,7 @@ class FeedDataSource @Inject constructor(
     }
 
     suspend fun downloadFeed() {
-        if (networkManager.status.value != ConnectionStatus.GAINED) return
+        if (networkManager.status.value != ConnectionStatus.Gained) return
         val date = dateFlow.value
         downloadData(
             status = _requestStatus,

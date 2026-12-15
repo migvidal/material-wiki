@@ -23,6 +23,8 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import com.migvidal.materialwiki.R
 import com.migvidal.materialwiki.core.ui.components.CustomAsyncImageStatus.*
+import io.ktor.http.Url
+import io.ktor.http.toURI
 
 object CustomAsyncImageDefaults {
     const val DEFAULT_ASPECT_RATIO = 3 / 2f
@@ -34,13 +36,13 @@ private enum class CustomAsyncImageStatus {
 
 @Composable
 fun CustomAsyncImage(
-    uriOrNull: String?,
+    uriOrNull: Url?,
     isDataLoading: Boolean,
     modifier: Modifier = Modifier,
     aspectRatio: Float = CustomAsyncImageDefaults.DEFAULT_ASPECT_RATIO,
     contentScale: ContentScale = ContentScale.Crop,
 ) {
-    var imageStatus by remember { mutableStateOf<CustomAsyncImageStatus>(CustomAsyncImageStatus.Loading) }
+    var imageStatus by remember { mutableStateOf(Loading) }
     val boxModifier = if (uriOrNull == null && isDataLoading) {
         Modifier
             .aspectRatio(aspectRatio)
@@ -53,8 +55,6 @@ fun CustomAsyncImage(
         }
     }
 
-    val context = LocalContext.current
-
     val isVisible = imageStatus != Failure && uriOrNull != null
 
     Box(
@@ -63,13 +63,10 @@ fun CustomAsyncImage(
             .animateContentSize()
     ) {
         if (isVisible) {
-            val request = ImageRequest.Builder(context)
-                .data(uriOrNull)
-                .build()
             AsyncImage(
                 modifier = Modifier
                     .fillMaxWidth(),
-                model = request,
+                model = uriOrNull.toString(),
                 contentScale = contentScale,
                 contentDescription = null,
                 onLoading = { imageStatus = Loading },

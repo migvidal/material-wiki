@@ -15,24 +15,24 @@ import javax.inject.Singleton
 
 @Singleton
 class NetworkManager @Inject constructor(@ApplicationContext private val context: Context) {
-    private val _status = MutableStateFlow(LOSING)
+    private val _status = MutableStateFlow(Losing)
     val status = _status.asStateFlow()
 
     private val networkCallback = object : ConnectivityManager.NetworkCallback() {
         override fun onAvailable(network: Network) {
-            _status.update { GAINED }
+            _status.update { Gained }
         }
 
         override fun onLost(network: Network) {
-            _status.update { LOST }
+            _status.update { Lost }
         }
 
         override fun onUnavailable() {
-            _status.update { LOST }
+            _status.update { Lost }
         }
 
         override fun onLosing(network: Network, maxMsToLive: Int) {
-            _status.update { LOSING }
+            _status.update { Losing }
         }
 
     }
@@ -57,5 +57,5 @@ class NetworkManager @Inject constructor(@ApplicationContext private val context
 }
 
 enum class ConnectionStatus {
-    GAINED, LOSING, LOST
+    Gained, Losing, Lost
 }

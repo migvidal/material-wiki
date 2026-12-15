@@ -44,6 +44,7 @@ suspend fun <F, C> downloadData(
                     return it
                 }
                 .onFailure { throwable ->
+                    Log.e("downloadData", "Error caching data", throwable)
                     status.update {
                         RequestStatus.Failure(
                             kind = WhileCaching,

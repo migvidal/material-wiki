@@ -1,5 +1,6 @@
 package com.migvidal.materialwiki.screen.home
 
+import android.net.Uri
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
@@ -29,9 +30,11 @@ import com.migvidal.materialwiki.feature.article.ArticleEvent
 import com.migvidal.materialwiki.feature.article.ArticleState
 import com.migvidal.materialwiki.feature.article.ArticleUi
 import com.migvidal.materialwiki.feature.article.ArticleViewModel
+import com.migvidal.materialwiki.feature.feed.model.UiImage
 import com.migvidal.materialwiki.feature.image_details.ImageDetailsEvent
 import com.migvidal.materialwiki.feature.image_details.ImageDetailsUi
 import com.migvidal.materialwiki.feature.image_details.ImageDetailsViewModel
+import io.ktor.http.Url
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import me.saket.telephoto.zoomable.rememberZoomableState
@@ -44,10 +47,15 @@ data object NothingDestination
 data object PageDestination
 
 @Serializable
-data class ImageDestination(val url: String, val title: String)
+data class ImageDestination(
+    val fileLocalUri: String,
+    val title: String,
+    val width: Int,
+    val height: Int,
+)
 
 @Serializable
-data class FullScreenImageDestination(val url: String, val width: Int, val height: Int)
+data class FullScreenImageDestination(val fileLocalUri: String, val width: Int, val height: Int)
 
 
 @Composable
@@ -69,7 +77,12 @@ fun DetailNav(
             if (img == null) {
                 NothingDestination
             } else {
-                ImageDestination(url = img.fileLocalUri, title = img.title)
+                ImageDestination(
+                    fileLocalUri = img.fileLocalUri.toString(),
+                    title = img.title,
+                    width = img.width,
+                    height = img.height,
+                )
             }
         }
 
@@ -81,12 +94,17 @@ fun DetailNav(
     val articleViewModel = run {
         if (selectedItem !is PageNavDto) return@run null
         hiltViewModel<ArticleViewModel, ArticleViewModel.Factory>(
-            key = key,
+            key = key.toString(),
             creationCallback = { it.create(selectedItem) },
         )
     }
     val articleState =
-        articleViewModel?.state?.collectAsStateWithLifecycle(initialValue = null)?.value
+        run {
+            if (selectedItem !is TitledPageDto) return@run null
+            val title = selectedItem.titles.canonical
+            articleViewModel?.getState(title)
+                ?.collectAsStateWithLifecycle(initialValue = ArticleState())?.value
+        }
 
     LaunchedEffect(key) {
         navController.popBackStack(route = destination, inclusive = false)
@@ -107,12 +125,18 @@ fun DetailNav(
             ) { event ->
                 when (event) {
                     is ArticleEvent.ImageClicked -> {
+                        (val title, val width, val height, val fileLocalUri) = event.uiImage
                         navController.navigate(
-                            route = ImageDestination(url = event.url, title = event.title)
+                            route = ImageDestination(
+                                fileLocalUri = fileLocalUri.toString(),
+                                title = title,
+                                width = width,
+                                height = height,
+                            )
                         )
                     }
 
-                    ArticleEvent.Refresh -> articleViewModel.download()
+                    ArticleEvent.Refresh -> articleViewModel?.download()
                 }
             }
         }
@@ -121,12 +145,19 @@ fun DetailNav(
             val mainImg = if (selectedItem is ImageDto) {
                 selectedItem.image
             } else {
-                articleState?.mainImage
+                with(args) {
+                    UiImage(
+                        title = title,
+                        width = width,
+                        height = height,
+                        fileLocalUri = Url(fileLocalUri),
+                    )
+                }
             }
 
             val viewModel =
-                hiltViewModel<ImageDetailsViewModel, ImageDetailsViewModel.Factory>(key = args.url) {
-                    it.create(url = args.url, mainImg = mainImg)
+                hiltViewModel<ImageDetailsViewModel, ImageDetailsViewModel.Factory>(key = args.fileLocalUri.toString()) {
+                    it.create(selectedImgUrl = Url(args.fileLocalUri), mainImg = mainImg)
                 }
             val state =
                 viewModel.state(title = args.title).collectAsStateWithLifecycle(null).value
@@ -140,7 +171,7 @@ fun DetailNav(
                     is ImageDetailsEvent.ImageClicked -> {
                         val route = with(event.image) {
                             FullScreenImageDestination(
-                                url = fileLocalUri,
+                                fileLocalUri = fileLocalUri.toString(),
                                 width = width,
                                 height = height
                             )
@@ -176,7 +207,7 @@ fun DetailNav(
                             }
                         })
                     },
-                uriOrNull = args.url,
+                uriOrNull = Url(args.fileLocalUri),
                 isDataLoading = false,
                 aspectRatio = args.width / args.height.toFloat(),
             )

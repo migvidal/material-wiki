@@ -1,6 +1,9 @@
 package com.migvidal.materialwiki.feature.article
 
 import com.migvidal.materialwiki.core.data.network.api.api_service.core.Query
+import com.migvidal.materialwiki.core.getCanonicalTitleFromUrl
+import com.migvidal.materialwiki.core.getImageNameFromUrl
+import io.ktor.http.Url
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
@@ -16,11 +19,13 @@ data class ApiArticleResponse(
         override val ns: Int,
         override val contentmodel: String,
         override val pagelanguage: String,
-        override val canonicalurl: String? = null,
-        override val fullurl: String?,
+        override val canonicalurl: Url? = null,
+        override val fullurl: Url?,
         @SerialName("pageprops") val pageProps: PageProps? = null,
         val images: List<ApiImageReference> = emptyList(),
-    ) : ApiPage
+    ) : ApiPage {
+        val canonicalTitle = fullurl?.let { getCanonicalTitleFromUrl(it) }
+    }
 
     @Serializable
     data class PageProps(

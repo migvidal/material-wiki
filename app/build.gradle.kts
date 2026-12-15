@@ -15,7 +15,9 @@ room3 {
 android {
     namespace = "com.migvidal.materialwiki"
     compileSdk {
-        version = release(37)
+        version = release(37) {
+            minorApiLevel = 2
+        }
     }
 
     defaultConfig {
@@ -75,10 +77,7 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
     implementation(libs.hilt.android)
     ksp(libs.hilt.android.compiler)
-    implementation(libs.coil.compose)
-    implementation(libs.coil.gif)
-    implementation(libs.coil.network.okhttp)
-    implementation(libs.coil.svg)
+    implementation(libs.bundles.coil)
     implementation(libs.bundles.zoomable)
     implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlinx.datetime)

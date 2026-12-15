@@ -16,9 +16,15 @@ interface ImageDao {
     @Query("DELETE FROM image")
     suspend fun deleteAll()
 
+    @Query("DELETE FROM image WHERE ownerArticleTitle IS NOT NULL")
+    suspend fun deleteHavingOwnerArticle()
+
     @Query("SELECT * FROM image WHERE title = :title")
     fun getByTitle(title: String): Flow<ImageEntity?>
 
     @Query("SELECT * FROM image WHERE date = :date")
     fun getByDate(date: LocalDate): Flow<List<ImageEntity>>
+
+    @Query("SELECT * FROM image WHERE ownerArticleTitle = :ownerArticleTitle")
+    fun getByOwnerArticle(ownerArticleTitle: String): Flow<List<ImageEntity>>
 }

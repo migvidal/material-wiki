@@ -1,6 +1,10 @@
 package com.migvidal.materialwiki.core
 
-fun getImageNameFromUrl(url:String): String {
-    val filename = url.split('/').last()
+import io.ktor.http.Url
+
+fun getImageNameFromUrl(url: Url): String {
+    val filename = url.segments.last()
     return filename.split("?").first()
 }
+
+fun getCanonicalTitleFromUrl(url: Url): String = url.segments.last()

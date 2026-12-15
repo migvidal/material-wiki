@@ -1,8 +1,7 @@
 package com.migvidal.materialwiki.feature.feed.model
 
 import android.os.Parcelable
-import com.migvidal.materialwiki.core.data.network.api.api_service.core.ApiImage
-import com.migvidal.materialwiki.core.data.network.api.api_service.core.ImageDescriptor
+import com.migvidal.materialwiki.core.data.network.api.api_service.core.SourcedApiImage
 import com.migvidal.materialwiki.core.data.network.api.api_service.core.Page
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.SerialName
@@ -22,8 +21,8 @@ data class ApiFeed(
         override val title: String,
         override val pageid: Int? = null,
         override val titles: Titles,
-        override val originalimage: ApiImage? = null,
-        override val thumbnail: ApiImage? = null,
+        override val originalimage: SourcedApiImage? = null,
+        override val thumbnail: SourcedApiImage? = null,
         override val description: String? = null,
         override val extract: String,
         @SerialName(EXTRACT_HTML_SERIAL_NAME) override val extractHtml: String? = null,
@@ -32,7 +31,7 @@ data class ApiFeed(
     @Serializable
     data class ImageOfTheDay(
         val title: String,
-        val image: ApiImage,
+        val image: SourcedApiImage,
         @SerialName("filepage") val filePage: String? = null,
         val artist: TextWrapper,
         val credit: TextWrapper,
@@ -49,10 +48,10 @@ data class ApiFeed(
             override val title: String,
             override val pageid: Int? = null,
             override val titles: Titles,
-            override val originalimage: ApiImage? = null,
+            override val originalimage: SourcedApiImage? = null,
             override val description: String? = null,
             override val extract: String,
-            override val thumbnail: ApiImage? = null,
+            override val thumbnail: SourcedApiImage? = null,
             @SerialName(EXTRACT_HTML_SERIAL_NAME) override val extractHtml: String? = null,
             val views: Int,
             val rank: Int,
@@ -70,8 +69,8 @@ data class ApiFeed(
             override val title: String,
             override val pageid: Int? = null,
             override val titles: Titles,
-            override val originalimage: ApiImage? = null,
-            override val thumbnail: ApiImage? = null,
+            override val originalimage: SourcedApiImage? = null,
+            override val thumbnail: SourcedApiImage? = null,
             override val description: String? = null,
             override val extract: String,
             @SerialName(EXTRACT_HTML_SERIAL_NAME) override val extractHtml: String? = null,
@@ -87,8 +86,8 @@ data class ApiFeed(
 @Serializable
 sealed interface ApiFeedArticle : Page {
     val titles: Titles
-    val originalimage: ApiImage?
-    val thumbnail: ApiImage?
+    val originalimage: SourcedApiImage?
+    val thumbnail: SourcedApiImage?
     val description: String?
     val extract: String
     val extractHtml: String?
@@ -100,13 +99,3 @@ data class Titles(
     val canonical: String,
     val normalized: String?,
 ) : Parcelable
-
-fun ApiImage.toDescriptor(ownerArticleTitle: String?): ImageDescriptor? {
-    val link = source ?: url ?: return null
-    return ImageDescriptor(
-        height = height,
-        width = width,
-        url = link,
-        ownerArticleTitle = ownerArticleTitle,
-    )
-}

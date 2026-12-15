@@ -7,6 +7,10 @@ import com.migvidal.materialwiki.core.data.storage.db.TextEntity
 import com.migvidal.materialwiki.core.data.storage.db.TitleEntity
 import com.migvidal.materialwiki.core.data.storage.db.daos.DayImageTuple
 import com.migvidal.materialwiki.core.data.storage.db.daos.FeedArticleTuple
+import io.ktor.http.URLProtocol
+import io.ktor.http.Url
+import io.ktor.http.buildUrl
+import io.ktor.http.toURI
 import java.net.URI
 
 
@@ -24,7 +28,7 @@ fun ImageEntity.toUiModel(imagesDirUri: URI) = UiImage(
     title = title,
     width = width,
     height = height,
-    fileLocalUri = "$imagesDirUri$fileName".also { Log.i("WTF", it) },
+    fileLocalUri = Url("$imagesDirUri/$fileName"),
 )
 
 fun DayImageTuple.toUiModel(imagesDirUri: URI) = UiDayImage(

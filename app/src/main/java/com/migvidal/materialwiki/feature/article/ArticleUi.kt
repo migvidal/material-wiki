@@ -3,7 +3,6 @@ package com.migvidal.materialwiki.feature.article
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Grid
 import androidx.compose.foundation.layout.GridTrackSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -74,15 +73,11 @@ private fun ArticleBody(
             isLoading = status is RequestStatus.Loading,
             article = article,
             mainImage = state.mainImage,
-            onImageClick = { eventSink(ArticleEvent.ImageClicked(
-                url = it.fileLocalUri,
-                title = it.title,
-            )) },
+            onImageClick = { eventSink(ArticleEvent.ImageClicked(it)) },
         )
     }
 }
 
-@OptIn(ExperimentalGridApi::class)
 @Composable
 private fun ImagesSection(
     isLoading: Boolean,
@@ -143,7 +138,7 @@ private fun ImagesSection(
             images?.forEach { img ->
                 CustomAsyncImage(
                     modifier = Modifier.clickable {
-                        //onImageClick(img)
+                        onImageClick(img)
                     },
                     uriOrNull = img.fileLocalUri, isDataLoading = isLoading, aspectRatio = 1f,
                 )

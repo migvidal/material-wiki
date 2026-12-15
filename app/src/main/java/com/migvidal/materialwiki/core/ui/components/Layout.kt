@@ -49,7 +49,7 @@ fun LoadingDataScaffold(
         onRefresh = onRefresh,
     ) {
         Column {
-            val connected = connectionStatus == ConnectionStatus.GAINED
+            val connected = connectionStatus == ConnectionStatus.Gained
             when {
                 !connected -> Text(text = stringResource(R.string.no_internet))
                 requestStatus is RequestStatus.Failure -> when(requestStatus.kind) {

@@ -5,17 +5,17 @@ import android.util.Log
 import com.migvidal.materialwiki.core.getImageNameFromUrl
 import com.migvidal.materialwiki.core.system.USER_AGENT_KEY
 import com.migvidal.materialwiki.core.system.getUserAgent
+import io.ktor.http.Url
+import io.ktor.http.toURI
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.net.HttpURLConnection
 import java.net.URI
-import java.net.URL
 import java.nio.channels.Channels
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.uuid.Uuid
 
 private const val IMAGES_DIR = "cached_images"
 
@@ -32,8 +32,8 @@ class ImageFilesRepository @Inject constructor(private val context: Context) {
         return file.delete()
     }
 
-    suspend fun saveImage(webUrl: String): String? {
-        val url = URL(webUrl)
+    suspend fun saveImage(webUrl: Url): String? {
+        val url = webUrl.toURI().toURL()
         val fileNameOrNull = withContext(Dispatchers.IO) {
             imagesDir.mkdirs()
             val connection = url.openConnection().also {
@@ -41,7 +41,7 @@ class ImageFilesRepository @Inject constructor(private val context: Context) {
             }
             try {
                 val webChannel = Channels.newChannel(connection.getInputStream())
-                val fileName = getImageNameFromUrl(webUrl)
+                val fileName = getImageNameFromUrl(webUrl).split('.').first()
                 val file = File(imagesDir, fileName)
                 val byteCount = FileOutputStream(file).use {
                     it.channel.transferFrom(webChannel, 0, Long.MAX_VALUE)

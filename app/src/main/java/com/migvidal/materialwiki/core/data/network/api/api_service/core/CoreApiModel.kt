@@ -1,7 +1,7 @@
 package com.migvidal.materialwiki.core.data.network.api.api_service.core
 import android.os.Parcelable
 import com.migvidal.materialwiki.core.getImageNameFromUrl
-import com.migvidal.materialwiki.feature.article.ApiArticleResponse
+import io.ktor.http.Url
 import kotlinx.parcelize.Parcelize
 import kotlinx.serialization.Serializable
 
@@ -29,17 +29,23 @@ sealed interface Sizeable{
 }
 
 @Serializable
-data class ApiImage(
+data class SourcedApiImage(
     override val height: Int,
     override val width: Int,
-    val source: String? = null,
-    val url: String? = null,
+    val source: Url,
+) : Sizeable
+
+@Serializable
+data class UrlApiImage(
+    override val height: Int,
+    override val width: Int,
+    val url: Url,
 ) : Sizeable
 
 @Serializable
 @Parcelize
 data class ImageDescriptor(
-    val url: String,
+    val url: Url,
     val ownerArticleTitle: String?,
     override val height: Int = AUTOMATIC,
     override val width: Int = AUTOMATIC,
@@ -49,3 +55,17 @@ data class ImageDescriptor(
         const val AUTOMATIC = -1
     }
 }
+
+fun SourcedApiImage.toDescriptor() = ImageDescriptor(
+    height = height,
+    width = width,
+    url = source,
+    ownerArticleTitle = null,
+)
+
+fun UrlApiImage.toDescriptor(ownerArticleTitle: String) = ImageDescriptor(
+    height = height,
+    width = width,
+    url = url,
+    ownerArticleTitle = ownerArticleTitle,
+)

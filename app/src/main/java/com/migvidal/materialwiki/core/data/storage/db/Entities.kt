@@ -3,6 +3,7 @@ package com.migvidal.materialwiki.core.data.storage.db
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.PrimaryKey
+import io.ktor.http.Url
 import kotlinx.datetime.LocalDate
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -136,7 +137,7 @@ data class ExtendedArticleEntity(
     @PrimaryKey val title: String,
     val description: String?,
     val wikiBaseItem: String?,
-    val canonicalUrl: String?,
+    val canonicalUrl: Url?,
 )
 
 @Entity(

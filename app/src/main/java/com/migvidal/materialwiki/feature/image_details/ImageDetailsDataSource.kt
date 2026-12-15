@@ -72,7 +72,7 @@ class ImageDetailsDataSource @Inject constructor(
     private suspend fun cacheThumbnail(
         thumbUrl: Url,
     ): ImageEntity? {
-        val thumb = ImageDescriptor(url = thumbUrl.toString(), ownerArticleTitle = null)
+        val thumb = ImageDescriptor(url = thumbUrl, ownerArticleTitle = null)
         return imageDataSource.cacheImages(date = null, thumb).firstOrNull()
     }
 
@@ -98,7 +98,7 @@ class ImageDetailsDataSource @Inject constructor(
             val thumb = ImageDescriptor(
                 height = it.thumbheight,
                 width = it.thumbwidth,
-                url = it.thumburl.toString(),
+                url = it.thumburl,
                 ownerArticleTitle = owner.title,
             )
             val entity = imageDataSource.cacheImages(date = null, thumb).firstOrNull()

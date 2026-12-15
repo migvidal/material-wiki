@@ -6,14 +6,14 @@ hiltAndroidCompiler = "2.60.1"
 hiltNavigationCompose = "1.4.0"
 lifecycleRuntimeKtx = "2.11.0"
 activityCompose = "1.13.0"
-kotlin = "2.4.21"
-composeBom = "2026.09.00"
+kotlin = "2.5.0"
+composeBom = "2026.12.00"
 devtoolsKsp = "2.3.10"
 serialization = "2.3.20"
-coil = "3.6.3"
+coil = "3.7.0"
 okhttp = "5.5.1"
 kotlinxSerializationJson = "1.13.0"
-ktor = "3.6.1"
+ktor = "3.6.2"
 adaptive-navigation-suite = "1.5.0"
 zoomable = "0.19.0"
 kotlinxDatetime = "0.8.0-0.6.x-compat"
@@ -46,9 +46,9 @@ ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx
 ktor-client-okhttp-jvm = { group = "io.ktor", name = "ktor-client-okhttp-jvm", version.ref = "ktor" }
 coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref = "coil" }
 coil-network-okhttp = { group = "io.coil-kt.coil3", name = "coil-network-okhttp", version.ref = "coil" }
-okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 coil-svg = { group = "io.coil-kt.coil3", name = "coil-svg", version.ref = "coil" }
 coil-gif = { group = "io.coil-kt.coil3", name = "coil-gif", version.ref = "coil" }
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 zoomable = {group = "me.saket.telephoto", name = "zoomable", version.ref = "zoomable"}
 zoomable-peek = {group = "me.saket.telephoto", name = "zoomable-peek-overlay", version.ref = "zoomable"}
 room-runtime = {group = "androidx.room3", name = "room3-runtime", version.ref = "room"}
@@ -63,6 +63,7 @@ hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hiltAndro
 room = {id = "androidx.room3", version.ref="room"}
 
 [bundles]
+coil = ["coil-compose", "coil-network-okhttp", "coil-svg", "coil-gif"]
 compose-adaptive = ["adaptive", "adaptive-layout", "adaptive-navigation", "adaptive-navigation-suite"]
 zoomable = ["zoomable", "zoomable-peek"]
 

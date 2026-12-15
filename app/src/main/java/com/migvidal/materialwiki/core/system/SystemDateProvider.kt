@@ -46,9 +46,9 @@ class SystemDateProvider @Inject constructor(
         scope.launch {
             networkManager.status.collectLatest { status ->
                 when (status) {
-                    ConnectionStatus.GAINED -> dataStoreManager.updateDate(systemDate)
-                    ConnectionStatus.LOSING -> {}
-                    ConnectionStatus.LOST -> {}
+                    ConnectionStatus.Gained -> dataStoreManager.updateDate(systemDate)
+                    ConnectionStatus.Losing -> {}
+                    ConnectionStatus.Lost -> {}
                 }
             }
         }

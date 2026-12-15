@@ -46,8 +46,9 @@ class NetworkWikipediaApi @Inject constructor(@Named(WIKIPEDIA_CLIENT) private v
         return httpClient.get("") {
             url {
                 parameters.apply {
-                    appendArticleParams()
                     appendTitlesParam(title)
+                    append(name="prop", value="imageinfo")
+                    append(name="iiprop", value="url|size|dimensions|thumburls")
                 }
             }
         }.body()

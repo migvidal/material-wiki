@@ -25,24 +25,17 @@ class ArticleViewModel @AssistedInject constructor(
     @Assisted private val pageNavDto: PageNavDto,
 ) : ViewModel() {
 
-    private val _title = MutableStateFlow<String?>(null)
-    @OptIn(ExperimentalCoroutinesApi::class)
-    val state = _title.flatMapLatest {
-        articleProvider.getState(
-            title = it ?: return@flatMapLatest emptyFlow(),
-            mainImage = pageNavDto.mainImage,
-            mostReadInfo = pageNavDto.mostReadInfo
-        )
-    }
+    fun getState(title: String?) = articleProvider.getState(
+        title = title,
+        mainImage = pageNavDto.mainImage,
+        mostReadInfo = pageNavDto.mostReadInfo
+    )
 
     fun download() {
         viewModelScope.launch {
-            val result = when (pageNavDto) {
+            when (pageNavDto) {
                 is IddPageDto -> articleProvider.downloadById(pageNavDto.pageId)
                 is TitledPageDto -> articleProvider.downloadByTitle(pageNavDto.titles.canonical)
-            }
-            _title.update {
-                result?.title
             }
         }
     }

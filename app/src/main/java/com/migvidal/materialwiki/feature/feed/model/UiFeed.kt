@@ -1,5 +1,6 @@
 package com.migvidal.materialwiki.feature.feed.model
 
+import io.ktor.http.Url
 import kotlinx.datetime.LocalDate
 
 data class UiText(val text: String, val html: String?)
@@ -13,7 +14,7 @@ data class UiImage(
     val title: String,
     val width: Int,
     val height: Int,
-    val fileLocalUri: String,
+    val fileLocalUri: Url,
 )
 
 data class UiMostReadInfo(

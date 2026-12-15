@@ -19,6 +19,9 @@ interface ExtendedArticleDao {
     @Query("DELETE FROM extended_article")
     suspend fun deleteAll()
 
+    @Query("DELETE FROM extended_article WHERE title = :title")
+    suspend fun deleteByTitle(title:String)
+
     @Query("SELECT * FROM extended_article WHERE title = :title")
     @Transaction
     fun getByTitle(title: String): Flow<ExtendedArticleTuple?>
